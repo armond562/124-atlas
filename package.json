@@ -1,0 +1,12 @@
+{
+  "name": "124-atlas",
+  "private": true,
+  "type": "module",
+  "description": "Interactive 3D 2019 Fiat 124 Spider Abarth. The site is static; Node is only needed to rebuild the model.",
+  "scripts": {
+    "serve": "python3 -m http.server 4124",
+    "bake": "node model/bake.mjs",
+    "test": "node --test test/"
+  },
+  "devDependencies": { "delaunator": "5.1.0", "three": "0.188.0" }
+}

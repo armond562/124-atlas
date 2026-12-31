@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>2019 124 Spider Abarth, taken apart</title>
+<meta name="description" content="An interactive 3D 2019 Fiat 124 Spider Abarth. Fold the roof, take it apart, run the MultiAir engine, shift the gearbox and drive a mountain road.">
+<meta name="theme-color" content="#d6d2ca">
+<meta property="og:title" content="124 Spider Abarth, taken apart">
+<meta property="og:description" content="A 2019 Abarth in 177 parts: a running MultiAir engine with its real recorded sound, a working six-speed and a mountain road.">
+<meta property="og:image" content="https://armond562.github.io/124-atlas/og.jpg">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M3 4q13-4 26 0 1 16-13 25Q2 20 3 4z' fill='%23f3c412'/%3E%3Cpath d='M29 4q1 16-13 25-7-4-10-10z' fill='%23b10e1a'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/car.bin.gz" as="fetch" crossorigin>
+<link rel="stylesheet" href="css/style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.js","three/addons/":"./vendor/three/addons/"}}</script>
+<link rel="modulepreload" href="vendor/three/three.core.js">
+<link rel="modulepreload" href="vendor/three/three.module.js">
+<link rel="modulepreload" href="js/main.js">
+</head>
+<body data-look="day">
+<div id="stage" role="img" aria-label="3D view of the car. Drag to orbit, scroll or pinch to zoom."></div>
+<svg id="wires" aria-hidden="true"></svg>
+<div id="calls"></div>
+<div id="hud"></div>
+<header>
+  <h1>124 Spider <b>Abarth</b> <small>2019</small></h1>
+  <div class="tools"><button id="look" type="button">Night</button><button id="snd" type="button" aria-pressed="false">Sound off</button><button id="cine" type="button" aria-pressed="false">Hide text</button></div>
+</header>
+<main id="page" tabindex="-1"><button id="fold" type="button" aria-label="Show or hide the panel" aria-expanded="true"><i></i></button><div id="panel"></div></main>
+<nav id="tabs" aria-label="Chapters"></nav>
+<div id="load"><p><b>124</b><span id="loadmsg">Fetching the car</span></p><i id="loadbar"></i></div>
+<noscript>This page needs JavaScript and WebGL 2.</noscript>
+<script type="module" src="js/main.js" onerror="document.getElementById('loadmsg').textContent='Part of the page did not download. Reload to try again.'"></script>
+</body>
+</html>
