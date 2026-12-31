@@ -66,7 +66,7 @@ export function deck() {
 export function bumperR(holes = []) {
   const A = X.archR, i1 = near(A, seamR.at(-1)), arc = A.slice(i1).filter(p => p[1] > .175), lampB = rev(X.tailamp.slice(near(X.tailamp, seamR[0])));
   const under = L(back, X.under2, 6);
-  const r = [...L(back, [[0, .7945], [.20, .7945], [.340, .795]], 6), ...lampB, ...seamR.slice(1), ...arc.slice(1), ...L(side, [[-1.535, .185], [-1.62, .190]], 4), ...under];
+  const r = [...L(back, [[0, .7945], [.20, .7945], [.340, .795]], 6), ...lampB, ...seamR.slice(1), ...arc.slice(1), ...L(side, [[-1.556, .182], [-1.62, .190]], 4), ...under];
   return pR([...r, ...rev(flipZ(r)).slice(1, -1)], { holes });
 }
 // ---- front fascia ----
@@ -76,7 +76,7 @@ export const grillePts = [...at2(front, X.grille2.slice(0, 3)), ...at2(front, X.
 export const bezelPts = () => [...at2(front, X.lower2), ...at2(front, X.bezel2, 6).slice(1)];
 export function fascia() {
   const A = X.archF, i0 = near(A, seamF.at(-1)), arc = rev(A.slice(0, i0 + 1)).filter(p => p[1] > .19);
-  const r = [...X.hoodFront, ...hs.slice(1, iSeam + 1), ...seamF.slice(1), ...arc.slice(1), ...L(side, [[1.53, .20], [1.60, .200], [1.68, .212]], 4), ...rev(bezelPts())];
+  const r = [...X.hoodFront, ...hs.slice(1, iSeam + 1), ...seamF.slice(1), ...arc.slice(1), ...L(side, [[1.556, .197], [1.61, .200], [1.68, .212]], 4), ...rev(bezelPts())];
   const hl = X.headlamp, G = [...grillePts, ...rev(flipZ(grillePts)).slice(1, -1)], v = ventF();
   return pF([...r, ...rev(flipZ(r)).slice(1, -1)], { holes: [G, hl, flipZ(hl), v, flipZ(v)] });
 }
@@ -156,8 +156,8 @@ export function rearBits() {
 export function diffuser() {
   const U = curve(X.under2, 6), top2 = sym2(U.slice().reverse()).sort((a, b) => a[0] - b[0]), yT = sp(U.filter((p, i) => i % 3 === 0).map(p => [p[0], p[1]]));
   const prof = z => { const a = Math.abs(z); return [yT(a) - .004, a < .30 ? .150 : lerp(.150, .188, sstep(.30, .42, a)), a]; };
-  const m = surf((u, v) => { const z = lerp(-.655, .655, u), [t, b, a] = prof(z), end = sstep(.655, .60, a), y = lerp(t, lerp(t - .03, b, end), v), p = back(Math.min(a, .66), Math.max(y, .19)); const notch = sstep(.335, .365, a) * sstep(.605, .575, a), inw = .020 * v + .10 * notch * sstep(.18, .5, v); return [p[0] + .010 + inw, y + notch * sstep(.35, 1, v) * .034, z]; }, 130, 14, { thick: .004 });
-  const lip = sweep(Array.from({ length: 91 }, (_, i) => { const z = lerp(-.64, .64, i / 90), a = Math.abs(z), p = back(a, yT(a) + .002); return [p[0] - .004, p[1] - .004, z]; }), circ(.0065, 8));
+  const m = surf((u, v) => { const z = lerp(-.612, .612, u), [t, b, a] = prof(z), end = sstep(.612, .565, a), y = lerp(t, lerp(t - .03, b, end), v), p = back(Math.min(a, .66), Math.max(y, .19)); const notch = sstep(.335, .365, a) * sstep(.605, .575, a), inw = .020 * v + .10 * notch * sstep(.18, .5, v); return [p[0] + .010 + inw, y + notch * sstep(.35, 1, v) * .034, z]; }, 130, 14, { thick: .004 });
+  const lip = sweep(Array.from({ length: 91 }, (_, i) => { const z = lerp(-.612, .612, i / 90), a = Math.abs(z), p = back(a, yT(a) + .002); return [p[0] - .004, p[1] - .004, z]; }), circ(.0065, 8));
   const cx = back(0, .2)[0] - .008, fog = extrude(rpoly([[-.20, .200], [-.165, .160], [.165, .160], [.20, .200]], .012, 4), .012, { bev: .003 }).rot(0, -PI / 2, 0).at(cx + .012, 0, 0), wh = extrude(rpoly([[-.052, .196], [-.064, .163], [.064, .163], [.052, .196]], .006, 3), .012, { bev: .003 }).rot(0, -PI / 2, 0).at(cx + .008, 0, 0);
   return { black: [m, lip], lensred: fog, crystal: wh };
 }
@@ -200,7 +200,7 @@ export { push, pF, pR, offm, deckMap, deckInv, honey, inset2 };
 
 // dark inner skins so nothing shows through a shut line
 export const inner = () => { const lay = (f, a, b, c, d, o) => { const P = []; const n = 14; for (let i = 0; i <= n; i++) P.push(f(lerp(a, b, i / n), c)); for (let i = 1; i <= n; i++) P.push(f(b, lerp(c, d, i / n))); for (let i = 1; i <= n; i++) P.push(f(lerp(b, a, i / n), d)); for (let i = 1; i < n; i++) P.push(f(a, lerp(d, c, i / n))); return P; };
-  return join(panel({ map: offm(capR.map, -.034), nor, out: lay((s, v) => [s, v], -.98, .98, .10, .315), h: .05, edge: false }), panel({ map: offm(capF.map, -.055), nor, out: lay((s, v) => [s, v], -.95, .95, .22, .275), h: .05, edge: false })); };
+  return join(panel({ map: offm(capR.map, -.034), nor, out: lay((s, v) => [s, v], -.98, .98, .10, .315), h: .05, edge: false }), ...[1, -1].map(s => { const m = surf((u, v) => push(side(lerp(.74, -.77, u), lerp(.21, .37, v)), -.024), 40, 4, { dir: [0, 0, 1] }); return s > 0 ? m : m.mirror(); }), panel({ map: offm(capF.map, -.055), nor, out: lay((s, v) => [s, v], -.95, .95, .22, .275), h: .05, edge: false })); };
 /* ---------- badges and lettering: small patches that lie on the paint, with UVs ---------- */
 export function decal(f, nu = 14, nv = 10, dir = null) { const m = surf((u, v) => f(u, v), nu, nv, { dir }); m.uv = []; for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) m.uv.push(i / nu, j / nv); return m; }
 export function badges() {
@@ -208,7 +208,7 @@ export function badges() {
   const f0 = [0, .688], base = panel({ map: (z, y) => { const s = front(z, y); return push(s, .0045); }, nor, out: rpoly(hex(front, ...f0, 1), .010, 5), h: .008, r: .003, gap: 0, depth: .008 }), shF = decal((u, v) => push(front(lerp(.031, -.031, u), f0[1] + lerp(-.0285, .0245, v)), .0066), 10, 10, [1, .3, 0]);
   const tb = (z, x) => top(x, z), b0 = -1.800, baseR = panel({ map: (z, x) => push(top(x, z), .0045), nor, out: rpoly([[-.047, b0 + .026], [.047, b0 + .026], [.055, b0 + .006], [.034, b0 - .026], [-.034, b0 - .026], [-.055, b0 + .006]].map(p => p), .010, 5), h: .008, r: .003, gap: 0, depth: .008 }), shR = decal((u, v) => push(top(b0 + lerp(-.024, .022, v), lerp(-.029, .029, u)), .0066), 10, 10, [0, 1, 0]);
   const script = decal((u, v) => push(back(lerp(.250, .440, u), .846 + lerp(-.014, .014, v) - .018 * u), .0016), 20, 4, [-1, 0, 0]);
-  const xb = Math.min(...[.63, .66, .69, .72, .75, .78].flatMap(y => [0, .15].map(z => back(z, y)[0]))); const plate = sweep([[xb - .010, .705, 0], [xb - .004, .705, 0]], rpoly([[-.078, -.152], [.078, -.152], [.078, .152], [-.078, .152]], .008, 4), { up: [0, 1, 0] }), px = xb - .0108, pl = decal((u, v) => [px, .705 + lerp(-.074, .074, v), lerp(-.148, .148, u)], 1, 1, [-1, 0, 0]);
+  const xb = Math.min(...[.662, .69, .72, .75, .78].flatMap(y => [0, .15].map(z => back(z, y)[0]))); const plate = sweep([[xb - .010, .728, 0], [xb - .004, .728, 0]], rpoly([[-.066, -.130], [.066, -.130], [.066, .130], [-.066, .130]], .008, 4), { up: [0, 1, 0] }), px = xb - .0108, pl = decal((u, v) => [px, .728 + lerp(-.062, .062, v), lerp(-.126, .126, u)], 1, 1, [-1, 0, 0]);
   return [new Node('badgeF', { gunmetal: base, badge: shF }), new Node('badgeR', { gunmetal: baseR, badge: shR }), new Node('script', { script124: script }), new Node('plate', { black: plate, plateface: pl })];
 }
 export const sideBadge = s => decal((u, v) => { const p = push(side(.735 + s * lerp(.036, -.036, u), .742 + lerp(-.030, .030, v)), .0022); return [p[0], p[1], p[2] * s]; }, 8, 6, [0, 0, s]);

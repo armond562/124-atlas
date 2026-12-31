@@ -16,12 +16,12 @@ ext.push(N('grille', B.grille()), N('lowerGrille', B.lowerGrille()), pair('bezel
 ext.push(N('inner', { underbody: B.inner() }), B.badges(), N('noseband', { stripe: B.noseBand() }), N('towcap', { towcap: B.towCap() }), N('badgeS', { sidebadge: [B.sideBadge(1), B.sideBadge(-1)] }));
 root.add(ext, both(K.frontCorner()), K.frontMid(), both(K.rearCorner()), K.rearMid(), K.driveline(), K.cooling(), K.tanks(), K.tub(), K.strutbar());
 const lk = C.topLinks(), wl = C.well();
-root.add(C.seats(), C.dash(), C.cluster(), C.screen(), C.steering(), C.console_(), C.shifter(), C.handbrake(), C.pedals(), pair('doorcard', C.doorcard), C.trimIn(), C.visors(), C.softtop(), both(lk), wl, N('wellRimL', { black: wl.meshes.find(m => m[0] === 'black')[1].mirror() }));
+root.add(C.seats(), C.dash(), C.cluster(), C.screen(), C.steering(), C.console_(), C.shifter(), C.handbrake(), C.pedals(), pair('doorcard', C.doorcard), C.trimIn(), C.visors(), C.softtop(), C.stowed(), both(lk), wl, N('wellRimL', { black: wl.meshes.find(m => m[0] === 'black')[1].mirror() }));
 root.add(M.engine(), M.bay(), T.clutch(), T.gearbox(), T.finaldrive(), T.exhaust());
 // numbers the site needs to animate what was modelled here
 root.data = { E: M.E, HD: M.HD, CAM: M.CAM, TB: M.TB, TU: M.TU, GB: T.GB, STN: T.STN, P: K.P, TOP: C.TOP };
-const shell = new Set(ext.flat(9).map(n => n.name)), cabin = /^(seat|dash|cluster|screen|steerTilt|console|shifter|handbrake|pedal|deadpedal|doorcard|trim|windstop|visors|topwell|wellRim|floor|sillbox|corner|liner|boot|radiator|intercooler|beams|inner|fueltank|muffler|tips|softtop|link)/;
-const outer = n => !/^(antenna|mirror|link|bow|topliner|engine|filter)/.test(n);
+const shell = new Set(ext.flat(9).map(n => n.name)), cabin = /^(seat|dash|cluster|screen|steerTilt|console|shifter|handbrake|pedal|deadpedal|doorcard|trim|windstop|visors|topwell|wellRim|floor|sillbox|corner|liner|boot|radiator|intercooler|beams|inner|fueltank|muffler|tips|softtop|topstow|link)/;
+const outer = n => !/^(antenna|mirror|link|bow|topliner|topstow|engine|filter)/.test(n);
 root.data.sky = { up: skyline(root, { keep: outer }), down: skyline(root, { keep: n => outer(n) && !/^(topskin|topglass)$/.test(n) }) }; console.log('frontal area', root.data.sky.up.area, root.data.sky.down.area);
-if (!process.env.FAST) root.data.contact = bakeAO(root, { isShell: t => shell.has(t) || cabin.test(t), occlude: t => !/^(softtop|link|antenna)/.test(t) });
+if (!process.env.FAST) root.data.contact = bakeAO(root, { isShell: t => shell.has(t) || cabin.test(t), occlude: t => !/^(softtop|topstow|link|antenna)/.test(t) });
 write(root, new URL('../assets/car.bin.gz', import.meta.url).pathname); console.log('baked in', Date.now() - t0, 'ms');

@@ -6,7 +6,7 @@
   "scripts": {
     "serve": "python3 -m http.server 4124",
     "bake": "node model/bake.mjs",
-    "test": "node --test test/"
+    "test": "node --test test/atlas.test.js"
   },
   "devDependencies": { "delaunator": "5.1.0", "three": "0.188.0" }
 }

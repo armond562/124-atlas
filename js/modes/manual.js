@@ -3,7 +3,7 @@ import { h, panel, H, P, Sm, H3, row, btn, seg, slider, dl, Note, Pg, Pg17, nums
 import { FUSES } from '../fuses.js';
 import { BY } from '../parts.js';
 const R = '#ff3b30', A = '#ffb020', GN = '#35d07f', B = '#4a9bff', st = 'fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"';
-// [id, colour, name, svg, what to do, page, urgency]
+// [id, color, name, svg, what to do, page, urgency]
 const TELL = [
   ['brake', R, 'Brakes', `<g ${st}><circle cx="12" cy="12" r="6.4"/><path d="M12 8.6v4M12 15.2v.1M4.6 6a9.6 9.6 0 0 0 0 12M19.4 6a9.6 9.6 0 0 1 0 12"/></g>`, 'First check that the handbrake is fully down. If the light stays on, the fluid may be low or the brakes may have a fault. Stop somewhere safe and do not drive on. If the ABS light is on as well, the rear wheels could lock in a hard stop.', 50, 'Stop now'],
   ['batt', R, 'Charging', `<g ${st}><rect x="3.5" y="8" width="17" height="10"/><path d="M6.5 8V5.8h3V8M14.500 8V5.8h3V8M6.6 13h3M14.400 13h3M15.900 11.500v3"/></g>`, 'The alternator has stopped charging. The engine can cut out without warning. Pull off the road and call for help.', 51, 'Stop now'],
@@ -17,11 +17,11 @@ const TELL = [
   ['dsc', A, 'Stability control', `<g ${st}><path d="M7 11l1.300-4.500h7.400L17 11M5.500 11h13v4.500h-13zM8 15.500v1.500M16 15.500v1.500M8 19c-2 .8 1 1.600-1 2.500M16 19c-2 .8 1 1.600-1 2.500"/></g>`, 'Flickering: it is working, and you are at the edge of the grip. If the light with OFF stays on, someone has switched it off.', 60, 'Take care'],
   ['eps', A, 'Power steering', `<g ${st}><circle cx="10" cy="12" r="7"/><circle cx="10" cy="12" r="2"/><path d="M3.200 11h4.900M11.900 11h4.900M10 14v5M20.500 7v6M20.500 16.500v.1"/></g>`, 'The electric help is gone. You can still steer, but it is heavy. Stop somewhere safe.', 57, 'Soon'],
   ['fuel', A, 'Low fuel', `<g ${st}><path d="M5 20V5h8v15M4 20h10M7 8h4v3H7zM13 11h2.500v6a1.500 1.500 0 0 0 3 0V9.500L16 7"/></g>`, 'About 2.3 gallons are left.', 59, 'Easy'],
-  ['wash', A, 'Master warning', `<g ${st}><path d="M12 4l9 16H3zM12 10v5M12 17.500v.1"/></g>`, 'Something has a message for you. Open Warning Guidance on the centre screen to read it.', 58, 'Look'],
+  ['wash', A, 'Master warning', `<g ${st}><path d="M12 4l9 16H3zM12 10v5M12 17.500v.1"/></g>`, 'Something has a message for you. Open Warning Guidance on the center screen to read it.', 58, 'Look'],
   ['cold', B, 'Engine cold', `<g ${st}><path d="M10 13.500V5.500a2 2 0 0 1 4 0v8a3.600 3.600 0 1 1-4 0zM14 7h3M14 10h3M3 19c1.500-1 2.500-1 4 0M17 19c1.500-1 2.500-1 4 0"/></g>`, 'Normal after a cold start. Drive gently until it goes out.', 62, 'Fine'],
   ['high', B, 'High beams', `<g ${st}><path d="M13 5.500c5 0 8 3 8 6.500s-3 6.500-8 6.500c-1.500-4-1.500-9 0-13zM3 7h7M3 10.300h6.500M3 13.700h6.500M3 17h7"/></g>`, 'Your high beams are on.', 62, 'Fine'],
   ['ready', GN, 'Ready to start', `<g ${st}><circle cx="7.500" cy="12" r="3.500"/><path d="M11 12h10M17 12v3M20 12v2.500"/></g>`, 'Clutch down, key present: press the button.', 61, 'Fine']];
-const SVC = [['Tires, lights, all fluid levels', 1, 0, 174], ['Engine computer check', 1, 0, 175], ['Handbrake travel and brake wear', 1, 0, 176], ['Body, pipes, rubber boots', 2, 0, 175], ['Steering, suspension, wheel bearings', 2, 0, 175], ['Wipers, washers, lid locks', 2, 1, 176], ['Fuel vapour system', 3, 0, 176], ['Replace the spark plugs', 3, 0, 177, 'plugs'], ['Replace the engine air filter', 3, 0, 178, 'filter']];
+const SVC = [['Tires, lights, all fluid levels', 1, 0, 174], ['Engine computer check', 1, 0, 175], ['Handbrake travel and brake wear', 1, 0, 176], ['Body, pipes, rubber boots', 2, 0, 175], ['Steering, suspension, wheel bearings', 2, 0, 175], ['Wipers, washers, lid locks', 2, 1, 176], ['Fuel vapor system', 3, 0, 176], ['Replace the spark plugs', 3, 0, 177, 'plugs'], ['Replace the engine air filter', 3, 0, 178, 'filter']];
 const due = k => { const l = SVC.filter(([, n, odd]) => odd ? k % 2 === 1 : k % n === 0).map(s => [s[0], s[3], s[4]]); if (k === 4 || k === 8 || k === 12) l.push(['Check the accessory belt', 177, 'accbelt']); if (k === 8) l.push(['Replace the accessory belt', 177, 'accbelt']); if (k === 10) l.push(['Check the crankcase valve', 177]); if (k === 10 || k === 15) l.push(['Flush the coolant', 178, 'coolanttank']); if (k === 15) l.push(['Replace the timing belt', 178, 'timingbelt']); return l; };
 export default ctx => {
   const { car, stage, calls } = ctx; let sec = null, grp = new THREE.Group(), cabs = [], spinT = 0;

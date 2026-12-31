@@ -5,7 +5,7 @@ export const clamp = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x, lerp = (a, 
 const C = h => new THREE.Color(h);
 export const LOOKS = {
   day: { floor: 0xc9c5bd, wall: 0xd6d2ca, ink: '#17130f', refl: .30, spec: .20, env: .82, key: 1.5, keyCol: 0xfff8ee, exp: .96, bloom: .08, shadow: .62 },
-  night: { floor: 0x0d0c0e, wall: 0x141316, ink: '#f3eee6', refl: .55, spec: .5, env: .72, key: .7, keyCol: 0xffe2cc, exp: 1.08, bloom: .32, shadow: .85 },
+  night: { floor: 0x0d0c0e, wall: 0x141316, ink: '#f3eee6', refl: .50, spec: .5, env: 1.0, key: 1.1, keyCol: 0xffe2cc, exp: 1.08, bloom: .32, shadow: .85 },
   out: { floor: 0x77736c, wall: 0xaec3d6, ink: '#17130f', refl: 0, spec: 0, env: 1, key: 3.2, keyCol: 0xfff0dc, exp: .95, bloom: .12, shadow: 1 }
 };
 export class Stage {
@@ -13,7 +13,7 @@ export class Stage {
     const r = this.r = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance', stencil: false }); el.append(r.domElement); this.el = el;
     r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.toneMapping = THREE.NoToneMapping; r.outputColorSpace = THREE.LinearSRGBColorSpace; r.info.autoReset = false;
     this.scene = new THREE.Scene(); this.cam = new THREE.PerspectiveCamera(32, 1, .04, 900); this.cam.position.set(4.2, 1.5, 4.4);
-    const o = this.ctl = new OrbitControls(this.cam, r.domElement); o.enableDamping = true; o.dampingFactor = .07; o.target.set(0, .55, 0); o.minDistance = .25; o.maxDistance = 13; o.maxPolarAngle = Math.PI * .497; o.zoomSpeed = .7; o.rotateSpeed = .62; o.enablePan = true; o.screenSpacePanning = true;
+    const o = this.ctl = new OrbitControls(this.cam, r.domElement); o.enableDamping = true; o.dampingFactor = .07; o.target.set(0, .55, 0); o.minDistance = .25; o.maxDistance = 16; o.maxPolarAngle = Math.PI * .497; o.zoomSpeed = .7; o.rotateSpeed = .62; o.enablePan = true; o.screenSpacePanning = true;
     this.free = false; this.pr = Math.min(devicePixelRatio || 1, 2); this.q = 1; this.fly = null; this.offset = [0, 0];
     this.pm = new THREE.PMREMGenerator(r); this.envs = {};
     const k = this.key = new THREE.DirectionalLight(0xffffff, 1); k.position.set(2.5, 7, 3.2); k.castShadow = true; k.shadow.mapSize.set(2048, 2048); Object.assign(k.shadow.camera, { left: -3.2, right: 3.2, top: 3.2, bottom: -3.2, near: 1, far: 18 }); k.shadow.bias = -.0004; k.shadow.normalBias = .012; k.shadow.radius = 5; this.scene.add(k, k.target);
@@ -30,7 +30,7 @@ export class Stage {
   }
   setEnv(kind, scene) { if (scene && !this.envs[kind]) this.envs[kind] = this.pm.fromScene(scene, .004, .1, 900).texture; this.scene.environment = this.envs[kind] || this.studio(kind); }
   look(n) { const L = this.L = LOOKS[n]; this.lookName = n; if (n !== 'out') this.setEnv(n); this.scene.environmentIntensity = L.env; this.key.intensity = L.key; this.key.color.set(L.keyCol); this.fu.uFloor.value.set(L.floor); this.fu.uWall.value.set(L.wall); this.fu.uRefl.value = L.refl; this.smesh.material.opacity = L.shadow * .5; this.smesh.visible = n !== 'out'; this.pu.uExp.value = L.exp; this.pu.uBloom.value = L.bloom; this.scene.background = C(L.wall); document.body.dataset.look = n === 'night' ? 'night' : 'day'; this.fmesh.visible = n !== 'out'; }
-  /* ---- floor: colour, contact shadow, and a mirror image that blurs with height ---- */
+  /* ---- floor: color, contact shadow, and a mirror image that blurs with height ---- */
   floor() {
     this.rt = new THREE.WebGLRenderTarget(512, 512, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }); this.vcam = new THREE.PerspectiveCamera(); this.tm = new THREE.Matrix4();
     const u = this.fu = { uFloor: { value: C(0) }, uWall: { value: C(0) }, uRefl: { value: .3 }, tR: { value: this.rt.texture }, uM: { value: this.tm }, tC: { value: (() => { const t = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); t.needsUpdate = true; return t; })() }, uBox: { value: new THREE.Vector4(-2.6, -1.5, 5.2, 3) }, uCon: { value: 1 }, uCar: { value: new THREE.Matrix4() }, uLines: { value: 0 } };
@@ -78,7 +78,7 @@ void main(){vec3 c=texture2D(t,u).rgb+texture2D(b,u).rgb*uBloom;c*=uExp*1.32;vec
   }
   /* ---- camera moves ---- */
   // how much further back the camera must sit so the car clears the panel
-  get fit() { const free = this.w > 900 ? (this.w - (document.body.classList.contains('cine') ? 0 : 470)) / this.h : this.w / (this.h * .5); return clamp(1.55 / free, .92, 2.3); }
+  get fit() { const free = this.w > 900 ? (this.w - (document.body.classList.contains('cine') ? 0 : 470)) / this.h : this.w / (this.h * .5) * .70; return clamp(1.55 / free, .92, 2.6); }
   goto(pos, tgt, t = 1.4, fov, fit = true) { if (fit) { const k = fit === true ? this.fit : 1 + (this.fit - 1) * fit; // fit < 1 for close-ups
       pos = pos.map((v, i) => tgt[i] + (v - tgt[i]) * k); } this.fly = { t: 0, d: t, p0: this.cam.position.clone(), t0: this.ctl.target.clone(), p1: new THREE.Vector3(...pos), t1: new THREE.Vector3(...tgt), f0: this.cam.fov, f1: fov || 32 }; if (t <= 0) this.update(1); }
   update(dt) {

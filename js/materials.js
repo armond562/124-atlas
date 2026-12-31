@@ -27,7 +27,7 @@ const std = (c, r, m, o = {}) => withAO(new THREE.MeshStandardMaterial({ color: 
 const phy = (c, r, m, o = {}, x) => withAO(new THREE.MeshPhysicalMaterial({ color: C(c), roughness: r, metalness: m, ...o }), x);
 const paintMat = () => { const m = new THREE.MeshPhysicalMaterial({ color: 0xffffff, clearcoat: 1, clearcoatRoughness: .025 }); m.userData.u = { uFlake: { value: 0 }, uFlop: { value: C(0xffffff) } }; return withAO(m, FLAKE); };
 const grain = (c, r, m, sc, amp, o = {}) => withAO(new THREE.MeshStandardMaterial({ color: C(c), roughness: r, metalness: m, ...o }), { key: 'grain' + sc + '_' + amp, pars: NOISE, rep: [['#include <normal_fragment_maps>', `{vec3 q=vObj*${sc.toFixed(1)};float e=.35;float n0=vn(q);vec3 g=vec3(vn(q+vec3(e,0,0))-n0,vn(q+vec3(0,e,0))-n0,vn(q+vec3(0,0,e))-n0);float fade=1./(1.+length(vViewPosition)*.8);normal=normalize(normal-(viewMatrix*vec4(g,0.)).xyz*${amp.toFixed(2)}*fade*2.);}`]] });
-// pleated seat centre: channels run across the seat
+// pleated seat center: channels run across the seat
 const PLEAT = { key: 'pleat', pars: NOISE, rep: [['#include <normal_fragment_maps>', '{float t=(abs(vObjN.y)>.6?vObj.x:vObj.y)*42.;float s=cos(t*3.14159*2.);vec3 a=abs(vObjN.y)>.6?vec3(1,0,0):vec3(0,1,0);normal=normalize(normal+(viewMatrix*vec4(a,0.)).xyz*s*.33);}'], ['#include <color_fragment>', '{float t=(abs(vObjN.y)>.6?vObj.x:vObj.y)*42.;diffuseColor.rgb*=.72+.28*smoothstep(0.,.22,abs(fract(t+.25)-.5)*2.*.5+.02);}']] };
 const WEAVE = { key: 'weave', pars: NOISE, rep: [['#include <color_fragment>', '{vec3 q=vObj*900.;float a=sin(q.x+q.y)*sin(q.z-q.y);float fd=1./(1.+length(vViewPosition)*1.2);diffuseColor.rgb*=1.+a*.35*fd;}']] };
 const DEF = {
@@ -57,7 +57,7 @@ export function ghost(key = 'a', color = 0x7fa6c4, power = 2.2, base = .05, gain
 }
 /* ---- paints ---- */
 export const PAINTS = [
-  { g: '2019 Abarth colours', id: 'hypnotique', n: 'Hypnotique Red', c: 0x8c0210, m: 0, f: 0 }, { id: 'brillante', n: 'Brillante White', c: 0xe6e6dd, m: 0, f: 0 }, { id: 'forte', n: 'Forte Black Metallic', c: 0x08080b, m: .4, f: .5 }, { id: 'chiaro', n: 'Chiaro Silver Metallic', c: 0xb9bfc4, m: .74, f: .85, p: 0xbfc6d0 }, { id: 'ceramica', n: 'Ceramica Gray Metallic', c: 0x434745, m: .62, f: .8, p: 0x99a39f }, { id: 'mare', n: 'Mare Blue Metallic', c: 0x030a34, m: .5, f: .8, p: 0x7d8cd0 }, { id: 'puro', n: 'Puro White Tri-Coat Pearl', c: 0xe9ebea, m: .08, f: .5, p: 0xe6e8f4 },
+  { g: '2019 Abarth colors', id: 'hypnotique', n: 'Hypnotique Red', c: 0x8c0210, m: 0, f: 0 }, { id: 'brillante', n: 'Brillante White', c: 0xe6e6dd, m: 0, f: 0 }, { id: 'forte', n: 'Forte Black Metallic', c: 0x08080b, m: .4, f: .5 }, { id: 'chiaro', n: 'Chiaro Silver Metallic', c: 0xb9bfc4, m: .74, f: .85, p: 0xbfc6d0 }, { id: 'ceramica', n: 'Ceramica Gray Metallic', c: 0x434745, m: .62, f: .8, p: 0x99a39f }, { id: 'mare', n: 'Mare Blue Metallic', c: 0x030a34, m: .5, f: .8, p: 0x7d8cd0 }, { id: 'puro', n: 'Puro White Tri-Coat Pearl', c: 0xe9ebea, m: .08, f: .5, p: 0xe6e8f4 },
   { g: 'On other 2019 Spiders, not the Abarth', id: 'magnetico', n: 'Magnetico Bronze Metallic', c: 0x43372f, m: .7, f: .95, p: 0xb59c84 }, { id: 'moda', n: 'Moda Gray Metallic', c: 0x55555c, m: .7, f: .9, p: 0x9ca0ac }
 ];
 export function setPaint(p, matteTop) {

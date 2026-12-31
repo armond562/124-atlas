@@ -4,7 +4,7 @@ export const RAD = Math.PI / 180, clamp = (x, a = 0, b = 1) => x < a ? a : x > b
 /* ---------- crank train ---------- */
 export const FIRE = [0, 540, 180, 360]; // crank angle at which cylinders 1..4 fire: order 1-3-4-2
 export const pistonY = (deg, R = .042, L = .129) => { const a = deg * RAD; return R * Math.cos(a) + Math.sqrt(L * L - (R * Math.sin(a)) ** 2); }; // above the crank axis
-/* ---------- valves, degrees after that cylinder's firing dead centre ---------- */
+/* ---------- valves, degrees after that cylinder's firing dead center ---------- */
 export const EX = { c: 250, h: 125, L: .0085 }, IN = { c: 470, h: 140, L: .0080 };
 const bump = (p, o) => { const d = Math.abs(p - o.c); return d < o.h ? Math.cos(d / o.h * Math.PI / 2) ** 2 : 0; };
 export const exLift = p => EX.L * bump(mod(p, 720), EX), pump = p => bump(mod(p, 720), IN); // pump: 0..1, what the cam asks for

@@ -1,6 +1,6 @@
 // Plays the engine from a real recording. Every firing of the engine on screen triggers the firing in the recording
 // whose speed is closest, so what you hear are the car's own exhaust pulses in their own order.
-// Tire and wind noise are synthesised. Nothing synthetic is mixed into the engine.
+// Tire and wind noise are synthesized. Nothing synthetic is mixed into the engine.
 export class Voice {
   constructor(sr) { this.sr = sr; this.p = { rpm: 0, load: 0, on: 0, valve: 1, cabin: 0, skid: 0, wind: 0 }; this.c = { ...this.p }; this.g = []; this.ph = 1; this.cur = { idle: null, load: null, coast: null }; this.lp = [0, 0, 0, 0]; this.nz = [0, 0, 0]; this.ready = false; this.seed = 1; this.sk = 0; this.D = Math.round(sr * .042); }
   rnd() { this.seed = (this.seed * 16807) % 2147483647; return this.seed / 2147483647; }
