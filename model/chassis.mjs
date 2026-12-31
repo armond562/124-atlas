@@ -7,22 +7,25 @@ export const pol = (r, a) => [Math.cos(a) * r, Math.sin(a) * r];
 // a bar whose local +y runs a -> b; carries its end points so the site can re-aim it as the wheel moves
 export function link(name, meshes, a, b, hint = [1, 0, 0]) { const y = new THREE.Vector3(...b).sub(new THREE.Vector3(...a)), L = y.length(); y.normalize(); const x = new THREE.Vector3(...hint); x.addScaledVector(y, -x.dot(y)).normalize(); const z = x.clone().cross(y), e = new THREE.Euler().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, z)); return N(name, typeof meshes === 'function' ? meshes(L) : meshes, { at: a, rot: [e.x, e.y, e.z], data: { a, b, h: hint } }); }
 /* ---------- wheel: five Y spokes, 17 x 7, four bolts ---------- */
-const face = r => .078 - .040 * sstep(.215, .03, r) + .010 * sstep(.19, .222, r); // face height above the wheel's centre plane
+const face = r => .079 - .040 * sstep(.205, .035, r) + .008 * sstep(.195, .222, r); // face height above the wheel's centre plane
+// sloping walls inside an opening: each stage is [inset, depth below the face]
+function walls(P, stages) { const Q = resample(P, .0045), m = new Mesh(), n = Q.length, c = Q.reduce((a, p) => [a[0] + p[0] / n, a[1] + p[1] / n], [0, 0]); const rows = stages.map(([d, h]) => inset(Q, d).map(p => m.v(p[0], p[1], face(Math.hypot(...p)) - h, 0, 0, 1))); let flip = null; for (let i = 0; i < rows.length - 1; i++) for (let k = 0; k < n; k++) { const q = (k + 1) % n, a = rows[i][k], b = rows[i][q], d = rows[i + 1][q], e = rows[i + 1][k]; if (flip === null) { const g = t => m.p.slice(t * 3, t * 3 + 3), A = g(a), u = g(b).map((v, z) => v - A[z]), w = g(e).map((v, z) => v - A[z]), nx = u[1] * w[2] - u[2] * w[1], ny = u[2] * w[0] - u[0] * w[2]; flip = nx * (c[0] - A[0]) + ny * (c[1] - A[1]) < 0; } if (flip) { m.t(b, a, d); m.t(a, e, d); } else { m.t(a, b, d); m.t(a, d, e); } } return weld(m, 42); }
 export function wheel() {
   const R = .2165, nor = p => { const r = Math.hypot(p[0], p[1]), e = 1e-3, d = (face(r + e) - face(r - e)) / 2 / e, l = Math.hypot(1, d); return [-p[0] / (r || 1) * d / l, -p[1] / (r || 1) * d / l, 1 / l]; }, map = (x, y) => [x, y, face(Math.hypot(x, y))];
-  const holes = [];
-  for (let k = 0; k < 5; k++) { const a = k * TAU / 5 + PI / 2, q = (r, d) => pol(r, a + d); // U pocket between spokes, then the trapezoid inside each Y
-    holes.push(rpoly([[...q(.2005, -.318), .016], [...q(.2045, 0), 0], [...q(.2005, .318), .016], [...q(.086, .400), .036], [...q(.086, -.400), .036]], .02, 8));
-    const b = a + PI / 5, s = (r, d) => pol(r, b + d); holes.push(rpoly([[...s(.2005, -.222), .010], [...s(.2045, 0), 0], [...s(.2005, .222), .010], [...s(.134, .165), .009], [...s(.134, -.165), .009]], .01, 5)); }
-  for (let k = 0; k < 4; k++) holes.push(circ(.0145, 18).map(p => { const c = pol(.050, k * PI / 2 + PI / 4); return [p[0] + c[0], p[1] + c[1]]; }));
-  const spokes = panel({ map, nor, out: circ(R, 110), holes, h: .0085, gap: 0, r: .0048, depth: .034 });
+  // openings, drawn along their own axis as [out from the hub, across]: a deep U that runs right up to the rim, and a small shield between each pair of spokes
+  const at = a => ([r, t]) => [Math.cos(a) * r - Math.sin(a) * t, Math.sin(a) * r + Math.cos(a) * t], onCirc = (r, t) => [Math.sqrt(r * r - t * t), t], cr = (r, t, n = 8) => Array.from({ length: n + 1 }, (_, i) => onCirc(r, lerp(-t, t, i / n)));
+  const U = [...cr(.2125, .0535, 10).map((p, i) => [...p, i % 10 ? 0 : .009]), [.112, .0545, .05], [.0655, .0505, .040], [.0655, -.0505, .040], [.112, -.0545, .05]], S = [...cr(.2085, .0355, 6).map((p, i) => [...p, i % 6 ? 0 : .006]), [.1490, .0300, .008], [.1010, .0085, .007], [.1010, -.0085, .007], [.1490, -.0300, .008]], big = [], small = [];
+  for (let k = 0; k < 5; k++) { const a = k * TAU / 5 + PI / 2, f = at(a), g = at(a + PI / 5); big.push(rpoly(U.map(([r, t, q]) => [...f([r, t]), q]), 0, 10)); small.push(rpoly(S.map(([r, t, q]) => [...g([r, t]), q]), 0, 6)); }
+  const cups = [0, 1, 2, 3].map(k => { const c = pol(.049, k * PI / 2 + PI / 4); return circ(.0165, 26).map(p => [p[0] + c[0], p[1] + c[1]]); });
+  const spokes = panel({ map, nor, out: circ(R, 130), holes: [...big, ...small, ...cups], h: .0075, gap: 0, r: .0022, depth: .0026 });
+  const slopes = [...big.map(P => walls(P, [[.0021, .0020], [.0125, .0260], [.0140, .0500]])), ...small.map(P => walls(P, [[.0021, .0020], [.0100, .0230], [.0112, .0480]])), ...cups.map(P => walls(P, [[.0021, .0020], [.0050, .0170]]))];
   const rim = Z(lathe([[.2160, -.0845], [.2190, -.0850], [.2270, -.0870], [.2285, -.0890], [.2280, -.0915], [.2220, -.0925], [.2120, -.0905], [.2055, -.0800], [.2020, -.040], [.1950, .010], [.1900, .060], [.2040, .0905], [.2150, .0925], [.2280, .0915], [.2288, .0890], [.2270, .0868], [.2190, .0850], [.2140, .078], [.2070, .060], [.2070, -.05], [.2160, -.0845]].map(([r, y]) => [r, -y]), 96));
-  const back = panel({ map: (x, y) => [x, y, face(Math.hypot(x, y)) - .030], nor: () => [0, 0, -1], out: circ(.2065, 90), holes: holes.slice(0, 10).map(h => inset(resample(h, .008), -.004)), h: .02, edge: false });
-  const hub = Z(cyl(.070, .030, 40)).at(0, 0, .002), cap = Mesh.from(new THREE.CylinderGeometry(.0265, .0285, .0055, 36)).rot(PI / 2, 0, 0).at(0, 0, face(0) + .0015), ring = torus(.0290, .0014, 36, 8).rot(PI / 2, 0, 0).at(0, 0, face(0) + .002);
-  const nuts = [0, 1, 2, 3].map(k => { const c = pol(.050, k * PI / 2 + PI / 4); return Z(cyl(.0095, .020, 6, .0015)).at(c[0], c[1], face(.05) - .004); });
-  const valve = rod([...pol(.198, 1.1), .055], [...pol(.176, 1.1), .078], .003, 10);
-  const capD = (() => { const m = surf((u, v) => { const x = lerp(-.0262, .0262, u), y = lerp(-.0262, .0262, v); return [x, y, face(0) + .0047 + .0016 * (1 - (x * x + y * y) / 7e-4)]; }, 8, 8, { dir: [0, 0, 1] }); m.uv = []; for (let i = 0; i <= 8; i++) for (let j = 0; j <= 8; j++) m.uv.push(i / 8, j / 8); return m; })();
-  return { wheel: [spokes, rim, back, hub], capbadge: capD, red: cap, chrome: [ring, nuts], black: valve };
+  const back = panel({ map: (x, y) => [x, y, face(Math.hypot(x, y)) - .048], nor: () => [0, 0, -1], out: circ(.2065, 90), holes: [...big.map(P => inset(resample(P, .006), .0138)), ...small.map(P => inset(resample(P, .006), .0110))], h: .02, edge: false });
+  const hub = Z(cyl(.066, .024, 40)).at(0, 0, .004), cap = Mesh.from(new THREE.CylinderGeometry(.0222, .0238, .0055, 40)).rot(PI / 2, 0, 0).at(0, 0, face(0) + .0015), ring = torus(.0240, .0011, 40, 8).rot(PI / 2, 0, 0).at(0, 0, face(0) + .002);
+  const floor = cups.map((_, k) => { const c = pol(.049, k * PI / 2 + PI / 4); return Z(cyl(.0122, .002, 20)).at(c[0], c[1], face(.049) - .0185); }), nuts = [0, 1, 2, 3].map(k => { const c = pol(.049, k * PI / 2 + PI / 4); return Z(join(cyl(.0084, .0110, 6, .0012), cyl(.0100, .0030, 24, .0006))).at(c[0], c[1], face(.049) - .0165); });
+  const valve = rod([...pol(.199, 1.06), .050], [...pol(.186, 1.06), .072], .003, 10);
+  const capD = (() => { const m = surf((u, v) => { const x = lerp(-.0218, .0218, u), y = lerp(-.0218, .0218, v); return [x, y, face(0) + .0047 + .0014 * (1 - (x * x + y * y) / 4.8e-4)]; }, 8, 8, { dir: [0, 0, 1] }); m.uv = []; for (let i = 0; i <= 8; i++) for (let j = 0; j <= 8; j++) m.uv.push(i / 8, j / 8); return m; })();
+  return { wheel: [spokes, ...slopes, rim, back, hub], capbadge: capD, red: cap, chrome: [ring, nuts], black: [valve, ...floor] };
 }
 export function tire() { // 205/45R17
   const g = (y0, w, d) => [[.3078, y0 - w / 2 - .0008], [.3078 - d, y0 - w / 2 + .0006], [.3078 - d, y0 + w / 2 - .0006], [.3078, y0 + w / 2 + .0008]];

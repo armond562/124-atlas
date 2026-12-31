@@ -111,9 +111,9 @@ export function resample(P, h, closed = true, keep = 24) { // even spacing, corn
 // inset a closed polygon by d (positive = shrink)
 export function inset(P, d) { const n = P.length, s = area2(P) > 0 ? 1 : -1; return P.map((c, i) => { const a = P[(i - 1 + n) % n], b = P[(i + 1) % n]; let ex = c[0] - a[0], ey = c[1] - a[1], fx = b[0] - c[0], fy = b[1] - c[1]; const la = Math.hypot(ex, ey) || 1, lb = Math.hypot(fx, fy) || 1; ex /= la; ey /= la; fx /= lb; fy /= lb; let nx = -(ey + fy), ny = ex + fx; const l = Math.hypot(nx, ny) || 1; nx /= l; ny /= l; const k = Math.max(.35, nx * -ey + ny * ex); return [c[0] + nx * s * d / k, c[1] + ny * s * d / k]; }); }
 // map(s, t) -> [x, y, z]; nor(p) -> unit normal. Outline and holes live in (s, t), metres-ish.
-export function panel({ map, nor, out, holes = [], h = .014, gap = 0, r = .0016, depth = .012, edge = true, sign = 1, disp = null }) {
+export function panel({ map, nor, out, holes = [], cuts = [], h = .014, gap = 0, r = .0016, depth = .012, edge = true, sign = 1, disp = null }) {
   const L0 = resample(gap ? inset(resample(out, h * .7), gap / 2 + r) : out, h * .8), H0 = holes.map(q => resample(gap ? inset(resample(q, h * .7), -(gap / 2 + r)) : q, h * .8));
-  const loops = [L0, ...H0], pts = [], m = new Mesh(); let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+  const nr = 1 + H0.length; H0.push(...cuts); const loops = [L0, ...H0], pts = [], m = new Mesh(); let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
   for (const l of loops) for (const p of l) pts.push(p); for (const p of L0) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); }
   const hy = h * .866; let row = 0; for (let y = y0; y <= y1; y += hy, row++) for (let x = x0 + (row & 1 ? h / 2 : 0); x <= x1; x += h) if (inPoly(L0, x, y) && !H0.some(q => inPoly(q, x, y)) && loops.every(l => distPoly(l, x, y) > h * .55)) pts.push([x, y]);
   const D = Delaunator.from(pts).triangles;
@@ -124,7 +124,7 @@ export function panel({ map, nor, out, holes = [], h = .014, gap = 0, r = .0016,
     const P = m.p, ux = P[b * 3] - P[a * 3], uy = P[b * 3 + 1] - P[a * 3 + 1], uz = P[b * 3 + 2] - P[a * 3 + 2], vx = P[c * 3] - P[a * 3], vy = P[c * 3 + 1] - P[a * 3 + 1], vz = P[c * 3 + 2] - P[a * 3 + 2];
     const s = (uy * vz - uz * vy) * m.n[a * 3] + (uz * vx - ux * vz) * m.n[a * 3 + 1] + (ux * vy - uy * vx) * m.n[a * 3 + 2]; s > 0 ? m.t(a, b, c) : m.t(b, a, c);
   }
-  if (edge) { let o = 0; for (const l of loops) { roll(m, l.map((_, i) => o + i), r, depth, l === L0, cp => { }); o += l.length; } }
+  if (edge) { let o = 0; for (const [li, l] of loops.entries()) { if (li < nr) roll(m, l.map((_, i) => o + i), r, depth, l === L0, cp => { }); o += l.length; } }
   return m;
 }
 // rounded flange along a closed loop of vertices already in the mesh
