@@ -98,12 +98,14 @@ c+=texture2D(b,u).rgb*uBloom;c*=uExp*1.32;vec3 g=agx(c);float l=dot(g,vec3(.2126
     const U = this.pu; U.t.value = this.main.texture; U.b.value = b.texture; U.ao.value = this.ao1.texture; U.uAO.value = this.aoK; U.px.value.set(1 / this.main.width, 1 / this.main.height); U.uT.value = (performance.now() % 1000) | 0; this.pass(this.out, to);
   }
   render() { this.still = 0; this.draw(null); }
+  // has the camera turned, moved or zoomed by anything you could see since the last call?
+  moved() { const c = this.cam, a = this.seen ||= new Float64Array(9), p = c.position, q = c.quaternion, v = [p.x, p.y, p.z, q.x, q.y, q.z, q.w, c.fov, c.aspect], far = Math.max(.3, p.distanceTo(this.ctl.target)); let m = 0; for (let i = 0; i < 9; i++) m = Math.max(m, Math.abs(v[i] - a[i]) / (i < 3 ? far : i < 7 ? 1 : 40)); if (m < 6e-5) return false; a.set(v); return true; }
   // Nothing is moving: keep drawing the same view with tiny offsets of the camera and the lamp and average them.
   // Edges come out perfectly smooth and shadows get the soft edge a real studio light gives.
   refine() {
     const N = 24; if (this.still >= N) return false; const n = this.still, r = this.r, c = this.cam, k = this.key, W = this.main.width, H = this.main.height; if (!this.acc) { this.acc = new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, depthBuffer: false }); this.one = new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, depthBuffer: false }); this.rts.push(this.acc, this.one); }
-    const hal = (i, b) => { let f = 1, q = 0; for (i++; i > 0; i = Math.floor(i / b)) { f /= b; q += f * (i % b); } return q; }, jx = hal(n, 2) - .5, jy = hal(n, 3) - .5, P = c.projectionMatrix, e8 = P.elements[8], e9 = P.elements[9], p0 = k.position.clone(), a = n * 2.39996, q = Math.sqrt((n + .5) / N) * .34;
-    P.elements[8] += 2 * jx / W; P.elements[9] += 2 * jy / H; c.projectionMatrixInverse.copy(P).invert(); k.position.x += Math.cos(a) * q; k.position.z += Math.sin(a) * q; this.dirty = true; this.still = n + 1; const sh = this.pu.uSh.value; this.pu.uSh.value = .25; this.draw(this.one); this.pu.uSh.value = sh; P.elements[8] = e8; P.elements[9] = e9; c.projectionMatrixInverse.copy(P).invert(); k.position.copy(p0);
+    const hal = (i, b) => { let f = 1, q = 0; for (i++; i > 0; i = Math.floor(i / b)) { f /= b; q += f * (i % b); } return q; }, jx = (hal(n, 2) - .5) * .8, jy = (hal(n, 3) - .5) * .8, P = c.projectionMatrix, e8 = P.elements[8], e9 = P.elements[9], p0 = k.position.clone(), a = n * 2.39996, q = Math.sqrt((n + .5) / N) * .34;
+    P.elements[8] += 2 * jx / W; P.elements[9] += 2 * jy / H; c.projectionMatrixInverse.copy(P).invert(); k.position.x += Math.cos(a) * q; k.position.z += Math.sin(a) * q; this.dirty = true; this.still = n + 1; const sh = this.pu.uSh.value; this.pu.uSh.value = .55; this.draw(this.one); this.pu.uSh.value = sh; P.elements[8] = e8; P.elements[9] = e9; c.projectionMatrixInverse.copy(P).invert(); k.position.copy(p0);
     this.mixM.uniforms.t.value = this.one.texture; this.mixM.uniforms.a.value = 1 / (n + 1); const ac = r.autoClear; r.autoClear = false; this.pass(this.mixM, this.acc); r.autoClear = ac; if (n >= 3) { this.show.uniforms.t.value = this.acc.texture; this.pass(this.show, null); } return true;
   }
   // workshop light for bare metal: more and brighter strips to reflect

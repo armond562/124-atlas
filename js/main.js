@@ -51,8 +51,10 @@ async function boot() {
   let last = performance.now(), acc = 0, n = 0, slow = 0, quick = 0; window.READY = false;
   const frame = t => {
     requestAnimationFrame(frame); const raw = (t - last) / 1000; last = t; if (document.hidden) return; const dt = Math.min(.08, Math.max(.001, raw)); G.uTime.value += dt; const m = ctx.mode, moved = car.update(dt) || (m && m.live && m.live()); if (moved) stage.dirty = true; if (moved || stage.fly) ctx.wake(.35); if (m && m.tick) m.tick(dt); ctx.awake -= dt;
-    if (ctx.awake <= 0) { n = acc = 0; if (ctx.awake > -9) stage.update(dt); stage.refine(); return; }
-    stage.update(dt); stage.render(); calls.tick();
+    // the controls glide after you let go, so the camera itself says whether anything is moving
+    stage.update(dt); if (stage.moved()) ctx.awake = Math.max(ctx.awake, .12);
+    if (ctx.awake <= 0) { n = acc = 0; stage.refine(); return; }
+    stage.render(); calls.tick();
     // keep the pace: a little less resolution if frames come late, and back up again once there is room
     if (raw < .25) { acc += raw; n++; } if (n >= 40) { const f = acc / n, want = m && m.fast ? 1 / 55 : 1 / 38; n = acc = 0; if (f > want && stage.q > .5) { quick = 0; if (++slow > 1) { stage.q = Math.max(.5, stage.q * .88); stage.resize(); place(); slow = 0; } } else { slow = 0; if (f < want * .97 && stage.q < stage.goal * .98 && ++quick > 8) { stage.q = Math.min(stage.goal, stage.q * 1.12); stage.resize(); place(); quick = 0; } } } };
   window.atlas = ctx; await ctx.go(location.hash.slice(1) || 'showroom'); place(); msg('Warming the lights'); await new Promise(r => setTimeout(r, 0)); stage.update(0); stage.render(); $('#load').classList.add('done'); setTimeout(() => $('#load').remove(), 700); requestAnimationFrame(frame); setTimeout(() => window.READY = true, 100); if (!store.get('seen')) { store.set('seen', '1'); setTimeout(() => toast(innerWidth > 900 ? 'Drag to look around. Point at a part for its name. Press <kbd>/</kbd> to find anything.' : 'Drag to look around. Tap a part to see what it is.', 7000), 900); }
