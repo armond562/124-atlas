@@ -1,6 +1,6 @@
 // Painted panels, lamps, trim and glass
 import { panel, sp, sstep, lerp, gauss, clamp, curve, sweep, tube, wire, circ, lathe, cyl, extrude, box, surf, join, Mesh, rpoly, inPoly, resample, torus, ball, rod, weld, inset, PI, TAU, THREE } from './kernel.mjs';
-import { F, body, nor, side, front, back, top, capF, capR, L, CAR, h0 } from './shape.mjs';
+import { F, body, nor, side, front, back, top, capF, capR, L, CAR, h0, opt } from './shape.mjs';
 import * as X from './lines.mjs';
 import { Node } from './pack.mjs';
 const { rev, flipZ } = X;
@@ -45,9 +45,9 @@ export function door() { return pF([...doorF, ...doorB.slice(1), ...doorR.slice(
 export const skirt = () => { const t = L(side, [[.700, .196], [.56, .211], [.2, .216], [-.3, .214], [-.58, .206], [-.705, .194]], 8), n = t.length; // black side skirt
   return surf((u, v) => { const i = u * (n - 1), a = Math.floor(i), b = Math.min(n - 1, a + 1), f = i - a, p = [0, 1, 2].map(k => lerp(t[a][k], t[b][k], f)), e = sstep(0, .14, u) * sstep(1, .86, u); return [p[0], p[1] - v * .055 * (.05 + .95 * e), p[2] - .004 - .020 * (1 - e) + Math.sin(v * PI) * .012 * e - v * v * .03]; }, 60, 8, { thick: .004 }); };
 // ---- rear quarter ----
-const seamR = L(side, [[-1.708, .690], [-1.60, .672], [-1.50, .630], [-1.4225, .570]], 8);
+const seamR = L(side, [[-1.700, .732], [-1.638, .729], [-1.535, .712], [-1.430, .690], [-1.388, .655], [-1.3695, .598]], 8);
 const archRtop = X.archR.filter(p => p[0] >= seamR.at(-1)[0] && p[1] > .325);
-export const fuelDoor2 = curve([[-1.40, .800], [-1.33, .765], [-1.315, .715], [-1.35, .672], [-1.42, .664], [-1.485, .690], [-1.515, .745], [-1.485, .800]], 6, true);
+export const fuelDoor2 = curve([[-1.345, .858], [-1.405, .8675], [-1.475, .8675], [-1.525, .857], [-1.552, .831], [-1.578, .798], [-1.565, .782], [-1.500, .777], [-1.437, .794], [-1.388, .824], [-1.350, .848]], 7, true);
 const K0 = near(X.tailamp, X.deckSide.at(-1));
 export function quarter(fuel) {
   const lampTop = X.tailamp.slice(K0, near(X.tailamp, seamR[0]) + 1), dk = X.deckSide.slice(0, -1);
@@ -58,23 +58,23 @@ export function quarter(fuel) {
 export const fuelLid = () => pR(fuelDoor2.map(p => side(...p)), { depth: .01 });
 // ---- deck lid: fan of rays from an axis inside the tail, so it wraps over the ducktail edge ----
 const AX = [-1.45, .50], AR = .45, deckMap = (z, v) => { const f = v / AR; return body.hit([AX[0], AX[1], z], [Math.sin(f), Math.cos(f), 0], .05, .9); }, deckInv = p => [p[2], Math.atan2(p[0] - AX[0], p[1] - AX[1]) * AR];
-export function deck() {
-  const r = [...X.deckFront, ...X.deckSide.slice(1), ...rev(X.tailamp.slice(0, K0)), ...L(back, [[.340, .795], [.20, .7945], [0, .7945]], 6)];
-  const out = [...r, ...rev(flipZ(r)).slice(1, -1)].map(deckInv), bl = curve([[-.172, .862], [.172, .862], [.172, .878], [-.172, .878]], 1, true).map(p => back(...p)).map(deckInv);
+const asLid = f => (...a) => { opt.lid = true; try { return f(...a); } finally { opt.lid = false; } };
+export const deck = asLid(() => {
+  const r = [...X.deckFront, ...X.deckSide.slice(1), ...rev(X.tailamp.slice(0, K0)), ...L(back, X.lidLow, 6)];
+  const out = [...r, ...rev(flipZ(r)).slice(1, -1)].map(deckInv), bl = curve([[-.1555, .8685], [.1555, .8685], [.1555, .8890], [-.1555, .8890]], 1, true).map(p => back(...p)).map(deckInv);
   const dn = p => nor(p).map(v => -v); return { paint2: panel({ map: deckMap, nor, out, h: .012, gap: GAP, depth: .014, holes: [rpoly(bl, .006, 3)] }), paint: panel({ map: (z, v) => push(deckMap(z, v), -.018), nor: dn, out: inset2(out, .012), h: .02, edge: false }), trim: panel({ map: (z, v) => push(deckMap(z, v), -.024), nor: dn, out: rpoly([[-.40, .13], [.40, .13], [.36, .50], [-.36, .50]], .05, 5), h: .03, r: .003, depth: .005 }) };
-}
-export function bumperR(holes = []) {
-  const A = X.archR, i1 = near(A, seamR.at(-1)), arc = A.slice(i1).filter(p => p[1] > .175), lampB = rev(X.tailamp.slice(near(X.tailamp, seamR[0])));
-  const under = L(back, X.under2, 6);
-  const r = [...L(back, [[0, .7945], [.20, .7945], [.340, .795]], 6), ...lampB, ...seamR.slice(1), ...arc.slice(1), ...L(side, [[-1.556, .182], [-1.62, .190]], 4), ...under];
-  return pR([...r, ...rev(flipZ(r)).slice(1, -1)], { holes });
+});
+const onR = P => P.map(p => capR.map(...p));
+export function bumperR() {
+  const A = X.archR, i1 = near(A, seamR.at(-1)), arc = A.slice(i1).filter(p => p[1] > .296), lampB = rev(X.tailamp.slice(near(X.tailamp, seamR[0])));
+  const r = [...L(back, [[0, .796], [.28, .796], [.325, .789], [.350, .7815]], 6), ...lampB, ...seamR.slice(1), ...arc.slice(1), ...L(side, X.lowSide, 5), ...onR(X.bandTop)], sl = [onR(X.slotUV), onR(X.ventUV)];
+  return pR([...r, ...rev(flipZ(r)).slice(1, -1)], { holes: [...sl, ...sl.map(flipZ)], h: .0072 });
 }
 // ---- front fascia ----
 const slot = (x0, x1, y0, y1, lean = 0) => rpoly([[x0, y0], [x1, y0], [x1 + lean, y1], [x0 + lean, y1]], .008, 4).map(p => side(...p));
-export const ventF = () => slot(1.548, 1.595, .345, .455, .006), ventR = () => slot(-1.590, -1.545, .345, .470, -.028);
+export const ventF = () => slot(1.548, 1.595, .345, .455, .006), ventR = () => onR(X.ventUV);
 export const grillePts = [...at2(front, X.grille2.slice(0, 3)), ...at2(front, X.grille2.slice(2, 5), 5).slice(1), ...at2(front, X.grille2.slice(4)).slice(1)];
 export const bezelPts = () => [...at2(front, X.lower2), ...at2(front, X.bezel2, 6).slice(1)];
-export const slotR = (() => { const c = capR.inv(back(.690, .392)); return curve([[-.036, .036], [.026, .040], [.036, .030], [.036, -.026], [.028, -.036], [.004, -.034], [-.022, -.012]].map(([a, b]) => [c[0] + a, c[1] + b]), 6, true).map(p => capR.map(...p)); })();
 export function fascia() {
   const A = X.archF, i0 = near(A, seamF.at(-1)), arc = rev(A.slice(0, i0 + 1)).filter(p => p[1] > .19);
   const r = [...X.hoodFront, ...hs.slice(1, iSeam + 1), ...seamF.slice(1), ...arc.slice(1), ...L(side, [[1.556, .197], [1.61, .200], [1.68, .212]], 4), ...rev(bezelPts())];
@@ -130,7 +130,10 @@ export function splitter() { // chin: a lip that runs under the intake and steps
   const lip = sweep(Array.from({ length: 61 }, (_, i) => { const z = lerp(-.44, .44, i / 60), p = front(Math.abs(z), .222); return [p[0] + .040 * (1 - .15 * (Math.abs(z) / .5) ** 2), .186, z]; }), rpoly([[-.004, -.02], [.004, -.02], [.004, .012], [-.004, .012]], .003, 2), { up: [0, 1, 0] });
   return { black: m, chinlip: lip };
 }
-export function vents() { const f = ventF(), r = ventR(), in1 = P => { const c = [0, 1, 2].map(k => P.reduce((s, p) => s + p[k], 0) / P.length); return P.map(p => p.map((v, k) => lerp(v, c[k], .10))); }; return { f: { gloss: pF(f, { off: -.016, h: .02, gap: 0 }), black: [0, 1, 2, 3].map(i => bars([1.553, 1.572, 1.592].map(x => side(x, .360 + i * .027)), .004, .012, -.010)) }, r: { gloss: pR(r, { off: -.016, h: .02, gap: 0 }), black: [0, 1, 2, 3].map(i => bars([-1.585, -1.565, -1.550].map(x => side(x - .012, .362 + i * .029)), .004, .012, -.010)) } }; }
+// an opening in the bumper: painted lip, dark walls, a back plate and thin louvers
+const louver = (P, n, lean = 0) => { const v0 = Math.min(...P.map(p => p[1])), v1 = Math.max(...P.map(p => p[1])); return Array.from({ length: n }, (_, i) => { const v = lerp(v0, v1, (i + .7) / (n + .4)), S = []; for (let k = 0; k <= 60; k++) { const q = lerp(Math.min(...P.map(p => p[0])), Math.max(...P.map(p => p[0])), k / 60); if (inPoly(P, q, v + lean * (q - .67))) S.push(q); } return S.length > 3 ? bars([S[0], S[S.length >> 1], S.at(-1)].map(q => capR.map(q, v + lean * (q - .67))), .0045, .020, -.020) : null; }).filter(Boolean); };
+const opening = (P, n) => ({ trim: [rim(capR.map, P, [[.0002, .011], [.003, .018], [.006, .046]], null, .004), panel({ map: offm(capR.map, -.044), nor, out: P, h: .02, edge: false })], black: louver(P, n) });
+export function vents() { const f = ventF(); return { f: { gloss: pF(f, { off: -.016, h: .02, gap: 0 }), black: [0, 1, 2, 3].map(i => bars([1.553, 1.572, 1.592].map(x => side(x, .360 + i * .027)), .004, .012, -.010)) }, r: opening(X.ventUV, 5) }; }
 /* ---- headlamp, right ---- */
 export function headlamp() {
   const O = X.headlamp, lens = pF(O, { off: .0008, h: .010, gap: .005, r: .002, depth: .010 }), rimIn = O.map(p => [p[2], p[1]]), c2 = [.628, .640], sc = (k, d, w = [1, 1]) => rimIn.map(([z, y]) => push(front(c2[0] + (z - c2[0]) * k * w[0], c2[1] + (y - c2[1]) * k * w[1]), d));
@@ -146,27 +149,43 @@ export function headlamp() {
 const weldFace = m => { // flat-ish normals pointing outward (+x-ish) for lamp interiors
   const o = m.clone(); o.n.fill(0); const P = o.p; for (let t = 0; t < o.i.length; t += 3) { let [a, b, c] = [o.i[t], o.i[t + 1], o.i[t + 2]]; const u = V(P.slice(a * 3, a * 3 + 3), P.slice(b * 3, b * 3 + 3)), v = V(P.slice(a * 3, a * 3 + 3), P.slice(c * 3, c * 3 + 3)); let n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]; const s = nor(P.slice(a * 3, a * 3 + 3)); if (n[0] * s[0] + n[1] * s[1] + n[2] * s[2] < 0) { n = n.map(q => -q); o.i[t] = b; o.i[t + 1] = a; } for (const k of [a, b, c]) for (let q = 0; q < 3; q++) o.n[k * 3 + q] += n[q]; } for (let i = 0; i < o.n.length; i += 3) { const l = Math.hypot(o.n[i], o.n[i + 1], o.n[i + 2]) || 1; o.n[i] /= l; o.n[i + 1] /= l; o.n[i + 2] /= l; } return o; };
 /* ---- tail lamp, right ---- */
+// Loops of the lamp are matched up by shooting rays from a short line down its middle, so ribs and highlights run straight across
+const AX0 = [.470, .2405], AX1 = [.606, .2330], axisRay = u => { const L = Math.hypot(AX1[0] - AX0[0], AX1[1] - AX0[1]), c = .075, T = 2 * L + 2 * c, e = [(AX1[0] - AX0[0]) / L, (AX1[1] - AX0[1]) / L], n = [-e[1], e[0]]; let d = ((u % 1) + 1) % 1 * T; const on = f => [lerp(AX0[0], AX1[0], f), lerp(AX0[1], AX1[1], f)]; if (d < L) return [on(1 - d / L), n]; d -= L; if (d < c) { const a = d / c * PI; return [AX0, [n[0] * Math.cos(a) - e[0] * Math.sin(a), n[1] * Math.cos(a) - e[1] * Math.sin(a)]]; } d -= c; if (d < L) return [on(d / L), [-n[0], -n[1]]]; d -= L; const a = d / c * PI; return [AX1, [-n[0] * Math.cos(a) + e[0] * Math.sin(a), -n[1] * Math.cos(a) + e[1] * Math.sin(a)]]; };
+const loopN = P => P ? u => { const [o, d] = axisRay(u); let best = 0; for (let i = 0, m = P.length; i < m; i++) { const p = P[i], q = P[(i + 1) % m], ex = q[0] - p[0], ey = q[1] - p[1], D = d[0] * ey - d[1] * ex; if (Math.abs(D) < 1e-12) continue; const wx = p[0] - o[0], wy = p[1] - o[1], t = (wx * ey - wy * ex) / D, w = (wx * d[1] - wy * d[0]) / D; if (w >= -1e-6 && w <= 1.000001 && t > best) best = t; } return [o[0] + d[0] * best, o[1] + d[1] * best]; } : u => axisRay(u)[0];
+// surface between two loops: rows are [how far across, height above the body]
+const between = (A, B, rows, n = 200, ribs = 0, amp = 0) => { const fa = loopN(A), fb = loopN(B), R = rows.length - 1; return surf((u, v) => { const k = Math.min(R - 1, Math.floor(v * R)), f = v * R - k, t = lerp(rows[k][0], rows[k + 1][0], f), o = lerp(rows[k][1], rows[k + 1][1], f), a = fa(u), b = fb(u), p = capR.map(lerp(a[0], b[0], t), lerp(a[1], b[1], t)), N = nor(p), r = ribs ? amp * (Math.abs(((u * ribs) % 1) * 2 - 1) - .5) * Math.sin(PI * clamp(v * 1.02)) : 0; return p.map((c, i) => c + N[i] * (o + r)); }, n, rows.length > 6 ? rows.length * 2 : R * 3, { closeU: true }); };
 export function tailamp() {
-  const R = resample(X.tailampUV, .006), i1 = inset2(R, .034), i2 = inset2(R, .047), un = P => P.map(q => capR.map(q[0], q[1]));
-  return { lensred: pR(X.tailamp, { off: .0025, h: .008, gap: .003, r: .003, depth: .016, holes: [un(i1)] }), ledred: panel({ map: offm(capR.map, -.006), nor, out: inset2(R, .010), holes: [inset2(R, .027)], h: .009, r: .001, depth: .004 }), crystal: panel({ map: offm(capR.map, .0015), nor, out: inset2(R, .0345), holes: [i2], h: .008, r: .002, depth: .012 }), reverse: panel({ map: offm(capR.map, -.007), nor, out: inset2(R, .037), holes: [inset2(R, .045)], h: .009, edge: false }), paint: panel({ map: offm(capR.map, -.001), nor, out: inset2(R, .0482), h: .010, r: .0015, depth: .01 }), lampbody: panel({ map: offm(capR.map, -.017), nor, out: inset2(R, .002), h: .02, edge: false }) };
+  const O = X.tailampUV, R = X.lampRing, M = X.lampMid, un = P => P.map(q => capR.map(...q));
+  return {
+    trim: [between(O, inset2(O, .0040), [[0, -.012], [0, .0018], [.35, .0034], [1, .0030], [1, -.010]], 220), panel({ map: offm(capR.map, -.030), nor, out: O, h: .02, edge: false })],
+    lensred: between(inset2(O, .0040), R, [[0, -.002], [.02, .0035], [.07, .0062], [.16, .0080], [.40, .0088], [.75, .0080], [.93, .0062], [1, .0030], [1, -.006]], 240),
+    ledred: [between(inset2(O, .0155), inset2(O, .0200), [[0, -.0050], [.2, -.0030], [.8, -.0030], [1, -.0050]], 220), between(inset2(R, -.0065), inset2(R, -.0035), [[0, -.0060], [.5, -.0045], [1, -.0060]], 200)],
+    tailbed: [between(inset2(O, .0030), R, [[0, -.004], [.10, -.014], [.55, -.020], [.92, -.014], [1, -.004]], 200)],
+    clearopt: between(R, M, [[0, -.0010], [.18, -.0045], [.55, -.0085], [.90, -.0100], [1, -.0095]], 1200, 150, .0016),
+    lens: between(R, M, [[0, .0042], [.12, .0050], [.88, .0038], [1, .0015]], 180),
+    paint: [between(M, null, [[0, -.0110], [.02, .0002], [.06, .0020], [.14, .0026], [.5, .0030], [1, .0030]], 160)]
+  };
 }
-export function rearBits() {
-  const bl = curve([[-.170, .8635], [.170, .8635], [.170, .8765], [-.170, .8765]], 1, true); const brake = panel({ map: deckMap, nor, out: rpoly(bl.map(p => deckInv(back(...p))), .004, 3), h: .012, r: .002, depth: .012 });
-  const sens = [[.51, .505], [.196, .535], [-.196, .535], [-.51, .505]].map(q => { const p = back(...q), n = nor(p); return lathe([[0, .0012], [.0085, .0010], [.0095, -.001]], 18).along(p, p.map((v, k) => v + n[k])); }), tow = (() => { const p = back(.36, .50), n = nor(p); return torus(.026, .0008, 40, 4).along(p, p.map((v, k) => v + n[k])); })();
-  return { brake, sens, tow };
-}
-// rear valance / diffuser, black, with the central fog and reversing lamp
-export function diffuser() { // one thick black band that arches over each pair of tailpipes and frames the center lamp, from the rear photographs
-  const U = curve(X.under2, 6), yT = sp(U.filter((p, i) => i % 3 === 0).map(p => [p[0], p[1]]).sort((a, b) => a[0] - b[0])), yB = sp([[0, .146], [.19, .146], [.235, .156], [.285, .176], [.335, .200], [.385, .228], [.44, .243], [.52, .247], [.575, .238], [.602, .218], [.622, .200], [.634, .196]]), E = .630;
-  const at = (z, y, o) => { const a = Math.min(Math.abs(z), .655), p = back(a, Math.max(y, .195)), low = Math.max(0, .195 - y); return [p[0] - o + low * .55, y, z]; };
-  // profile across the band: tucked under the bumper, out over a rounded shoulder, down the face, then back underneath
-  const prof = [[0, -.012], [.03, .004], [.12, .0095], [.35, .0110], [.72, .0100], [.90, .0060], [1, -.004], [1.0, -.030], [.96, -.060]], band = surf((u, v) => { const z = lerp(-E, E, u), a = Math.abs(z), k = v * (prof.length - 1), i = Math.min(prof.length - 2, Math.floor(k)), f = k - i, t = lerp(prof[i][0], prof[i + 1][0], f), o = lerp(prof[i][1], prof[i + 1][1], f), top2 = yT(a) + .007; return at(z, lerp(top2, Math.min(yB(a), top2 - .02), t), o); }, 180, 24, { dir: [-1, 0, 0] });
-  const cave = surf((u, v) => { const z = lerp(.30, .640, u); return at(z, lerp(yT(z) - .004, .182, v), -.030 - .085 * Math.sin(clamp(v * 1.5) * PI / 2)); }, 26, 8, { dir: [-1, 0, 0] }), fin = z => { const p = at(z, .200, .002); return extrude(rpoly([[-.052, .232], [.006, .216], [.004, .172], [-.020, .158], [-.060, .166]], .008, 3), .009, { bev: .002 }).at(0, 0, z - .0045).mat(new THREE.Matrix4().set(-1, 0, 0, p[0], 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1)); };
-  const lamp = (P) => { const m = surf((u, v) => { const a = lerp(P[0], P[1], u), z = a + (P[2] || 0) * v, y = lerp(.1985, .1640, v); return at(z, y, .0135); }, 16, 6, { dir: [-1, 0, 0] }); return m; }, rimL = sweep([[-.190, .2005], [.190, .2005], [.170, .1615], [-.170, .1615]].flatMap(([z, y], i, A) => { const q = A[(i + 1) % 4]; return Array.from({ length: 12 }, (_, k) => at(lerp(z, q[0], k / 12), lerp(y, q[1], k / 12), .0125)); }), circ(.0022, 8), { closed: true });
-  return { black: [band, fin(.318), fin(-.318), rimL], trim: [cave, cave.mirror()], lensred: [lamp([-.186, -.062, .016]), lamp([.062, .186, -.016])], crystal: lamp([-.058, .058, 0]) };
+export const rearBits = asLid(() => {
+  const box2 = (a, y0, y1, r) => rpoly([[-a, y0], [a, y0], [a, y1], [-a, y1]], r, 5).map(p => deckInv(back(...p))), dm = d => (z, v) => { const p = deckMap(z, v); return push(p, d); };
+  const lens = panel({ map: dm(.0012), nor, out: box2(.1535, .8700, .8875, .005), h: .010, r: .003, depth: .012 }), bed = panel({ map: dm(-.006), nor, out: box2(.150, .8715, .8860, .003), h: .010, edge: false }), leds = Array.from({ length: 14 }, (_, i) => { const z = lerp(-.128, .128, i / 13); return panel({ map: dm(-.0035), nor, out: rpoly([[z - .0070, .8755], [z + .0070, .8755], [z + .0070, .8822], [z - .0070, .8822]], .002, 3).map(p => deckInv(back(...p))), h: .004, r: .0008, depth: .002 }); });
+  const along = (m, z, y) => { const p = back(z, y), n = nor(p); return m.along(p, p.map((v, k) => v + n[k])); };
+  const S = [[.513, .5195], [.196, .5710], [-.196, .5710], [-.513, .5195]], sens = S.map(q => along(lathe([[0, .0014], [.0074, .0012], [.0084, .0004], [.0084, -.004]], 28), ...q)), loop = (z, y, r, w) => sweep(circ(r, 56).map(([a, c]) => push(back(z + a, y + c), .0001)), circ(w, 6), { closed: true }), ring = [...S.flatMap(q => [loop(...q, .0088, .0006), loop(...q, .0128, .00025)]), loop(.401, .5075, .0295, .0005)];
+  return { lensred: lens, tailbed: bed, brake: leds, sens, ring };
+});
+export function diffuser() { // one thick black band that arches over each pair of tailpipes, comes down at the corners and frames the center lamp
+  const T = X.bandTop, B = X.bandLow, poly = [...T.map(([a, b]) => [a, b]), ...rev(T).slice(1).map(([a, b]) => [-a, b]), ...rev(B).slice(1, -1).map(([a, b]) => [-a, b]), ...B.slice(0, -1)];
+  const W0 = [[.1765, -.0720], [.1705, -.1035], [.1610, -.1240], [.1480, -.1310], [0, -.1335]], win = [...W0, ...rev(W0).slice(1).map(([a, b]) => [-a, b])], face = offm(capR.map, .0065);
+  const band = panel({ map: face, nor, out: poly, holes: [win], h: .010, r: .0055, depth: .040 });
+  const red = curve([[.0495, -.0740], [.0525, -.0965], [.0605, -.1200], [.0695, -.1275], [.0870, -.1288], [.1465, -.1272], [.1580, -.1215], [.1672, -.1030], [.1732, -.0740]], 1), mir = P => P.map(([a, b]) => [-a, b]), mid2 = [[-.0430, -.0740], [.0430, -.0740], [.0430, -.1060], [-.0430, -.1060]];
+  const lens = P => { const m = panel({ map: offm(capR.map, .0010), nor, out: rpoly(P, .003, 3), h: .008, r: .002, depth: .010 }); m.uv = []; for (let i = 0; i < m.count; i++) { const q = capR.inv([m.p[i * 3], m.p[i * 3 + 1], m.p[i * 3 + 2]]); m.uv.push(q[0] / .060, q[1] / .060); } return m; }, line = P => sweep(rpoly(P, .003, 4).map(p => push(capR.map(...p), .0022)), circ(.0011, 6), { closed: true });
+  const fin = s => panel({ map: offm(capR.map, -.004), nor, out: [[.392, -.046], [.300, -.046], [.262, -.060], [.268, -.074], [.300, -.092], [.330, -.078], [.360, -.060]].map(([a, b]) => [a * s, b]), h: .012, r: .004, depth: .050 });
+  const cave = panel({ map: offm(capR.map, -.075), nor, out: [[-.56, -.02], [.56, -.02], [.56, -.09], [.30, -.13], [-.30, -.13], [-.56, -.09]], h: .03, edge: false });
+  return { black: [band, fin(1), fin(-1)], underbody: cave, tailbed: panel({ map: offm(capR.map, -.010), nor, out: win, h: .015, edge: false }), reflexred: [lens(red), lens(mir(red))], reflexclear: lens(mid2), chrome: [line(red), line(mir(red)), line(mid2)] };
 }
 /* ---- arch liners and floor ---- */
-export function liner(s) { const cx = s > 0 ? CAR.xf : CAR.xr; return join(surf((u, v) => { const a = lerp(-.18, PI + .18, u), z = lerp(.52, .835, v), r = .375; return [cx + Math.cos(a) * r * 1.03, .308 + Math.sin(a) * r, z]; }, 40, 6, { flip: true }), surf((u, v) => { const a = lerp(-.18, PI + .18, u), r = lerp(.12, .377, v); return [cx + Math.cos(a) * r * 1.03, .308 + Math.sin(a) * r, .52]; }, 40, 3, { flip: true }), surf((u, v) => { const a = lerp(.35, PI - .35, u), r = lerp(.318, .377, v); return [cx + Math.cos(a) * r * 1.03, .308 + Math.sin(a) * r, .605]; }, 36, 2, { flip: true })); }
+const skinZ = (x, y) => { const p = side(x, y); return p ? p[2] : .8; };
+export function liner(s) { const cx = s > 0 ? CAR.xf : CAR.xr; return join(surf((u, v) => { const a = lerp(-.18, PI + .18, u), r = .392, x = cx + Math.cos(a) * r, y = .308 + Math.sin(a) * r, z = lerp(.52, Math.min(.835, skinZ(x, Math.max(y, .30)) - .016), v); return [x, y, z]; }, 48, 6, { flip: true }), surf((u, v) => { const a = lerp(-.18, PI + .18, u), r = lerp(.12, .394, v); return [cx + Math.cos(a) * r, .308 + Math.sin(a) * r, .52]; }, 40, 3, { flip: true }), surf((u, v) => { const a = lerp(.35, PI - .35, u), r = lerp(.330, .394, v); return [cx + Math.cos(a) * r, .308 + Math.sin(a) * r, .605]; }, 36, 2, { flip: true })); }
 /* ---- windscreen: base line on the cowl, header line above ---- */
 export const WS = (() => { const base = z => { const a = Math.abs(z); return [.565 - .28 * a * a - .20 * a ** 4, .885 - .055 * a * a, z]; }, head = z => { const a = Math.abs(z); return [-.045 - .20 * a * a, 1.215 - .085 * a * a, z]; }; const zb = .665, zh = .535; return { base, head, zb, zh, at: (u, v) => { const a = base(u * zb), b = head(u * zh), k = Math.sin(v * PI) * .020; return [lerp(a[0], b[0], v) + k * .55, lerp(a[1], b[1], v) + k * .75, lerp(a[2], b[2], v)]; } }; })();
 export function windscreen() {
@@ -207,14 +226,16 @@ export const inner = () => { const lay = (f, a, b, c, d, o) => { const P = []; c
   return join(panel({ map: offm(capR.map, -.034), nor, out: lay((s, v) => [s, v], -.98, .98, .10, .285), h: .05, edge: false }), ...[1, -1].map(s => { const m = surf((u, v) => push(side(lerp(.74, -.77, u), lerp(.21, .37, v)), -.024), 40, 4, { dir: [0, 0, 1] }); return s > 0 ? m : m.mirror(); }), panel({ map: offm(capF.map, -.055), nor, out: lay((s, v) => [s, v], -.95, .95, .22, .275), h: .05, edge: false })); };
 /* ---------- badges and lettering: small patches that lie on the paint, with UVs ---------- */
 export function decal(f, nu = 14, nv = 10, dir = null) { const m = surf((u, v) => f(u, v), nu, nv, { dir }); m.uv = []; for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) m.uv.push(i / nu, j / nv); return m; }
-export function badges() {
+export const badges = asLid(() => {
   const hex = (view, z, y, k, off) => { const P = [[-.047, .024], [.047, .024], [.056, .006], [.034, -.030], [-.034, -.030], [-.056, .006]].map(([a, b]) => [z + a * k, y + b * k]); return P; };
   const f0 = [0, .688], base = panel({ map: (z, y) => { const s = front(z, y); return push(s, .0045); }, nor, out: rpoly(hex(front, ...f0, 1), .010, 5), h: .008, r: .003, gap: 0, depth: .008 }), shF = decal((u, v) => push(front(lerp(.031, -.031, u), f0[1] + lerp(-.0285, .0245, v)), .0066), 10, 10, [1, .3, 0]);
-  const tb = (z, x) => top(x, z), b0 = -1.800, baseR = panel({ map: (z, x) => push(top(x, z), .0045), nor, out: rpoly([[-.047, b0 + .026], [.047, b0 + .026], [.055, b0 + .006], [.034, b0 - .026], [-.034, b0 - .026], [-.055, b0 + .006]].map(p => p), .010, 5), h: .008, r: .003, gap: 0, depth: .008 }), shR = decal((u, v) => push(top(b0 + lerp(-.024, .022, v), lerp(-.029, .029, u)), .0066), 10, 10, [0, 1, 0]);
-  const script = decal((u, v) => push(back(lerp(.250, .440, u), .846 + lerp(-.014, .014, v) - .018 * u), .0016), 20, 4, [-1, 0, 0]);
-  const xb = Math.min(...[.662, .69, .72, .75, .78].flatMap(y => [0, .15].map(z => back(z, y)[0]))); const plate = sweep([[xb - .010, .728, 0], [xb - .004, .728, 0]], rpoly([[-.066, -.130], [.066, -.130], [.066, .130], [-.066, .130]], .008, 4), { up: [0, 1, 0] }), px = xb - .0108, pl = decal((u, v) => [px, .728 + lerp(-.062, .062, v), lerp(-.126, .126, u)], 1, 1, [-1, 0, 0]);
-  return [new Node('badgeF', { gunmetal: base, badge: shF }), new Node('badgeR', { gunmetal: baseR, badge: shR }), new Node('script', { script124: script }), new Node('plate', { black: plate, plateface: pl })];
-}
+  const tb = (z, x) => top(x, z), b0 = -1.788, baseR = panel({ map: (z, x) => push(top(x, z), .0045), nor, out: rpoly([[-.049, b0 + .042], [.049, b0 + .042], [.0575, b0 + .010], [.036, b0 - .042], [-.036, b0 - .042], [-.0575, b0 + .010]], .012, 5), h: .008, r: .003, gap: 0, depth: .008 }), shR = decal((u, v) => push(top(b0 + lerp(-.0375, .036, v), lerp(-.0365, .0365, u)), .0066), 10, 10, [0, 1, 0]);
+  const script = decal((u, v) => push(back(lerp(.250, .402, u), .8110 + lerp(-.0155, .0155, v) - .014 * u), .0018), 24, 6, [-1, 0, 0]);
+  // US plate, 12 by 6 inches, standing in its recess
+  opt.lid = false; const yp = .7070, hp = .0762, wp = .1524, a0 = back(0, yp + hp * .92), b1 = back(0, yp - hp * .92), tilt = Math.atan2(b1[0] - a0[0], a0[1] - b1[1]), cxp = (a0[0] + b1[0]) / 2 - .012, put = m => m.rot(0, 0, tilt).at(cxp, yp, 0), slab = (h2, w2, t, r) => extrude(rpoly([[-w2, -h2], [w2, -h2], [w2, h2], [-w2, h2]], r, 5), t, { bev: .0012 }).rot(0, -PI / 2, 0);
+  const plate = [put(slab(hp + .006, wp + .006, .008, .010).at(.004, 0, 0)), ...[1, -1].map(q => put(slab(.010, .030, .012, .004).at(.010, hp * .4, q * .09)))], pl = put(decal((u, v) => [-.0052, lerp(-hp, hp, v), lerp(-wp, wp, u)], 1, 1, [-1, 0, 0])), scr = [[1, 1], [1, -1], [-1, 1], [-1, -1]].map(([q, r]) => put(lathe([[0, .0022], [.0042, .0018], [.0052, 0]], 16).rot(0, 0, PI / 2).at(-.0055, q * .058, r * .089)));
+  return [new Node('badgeF', { gunmetal: base, badge: shF }), new Node('badgeR', { gunmetal: baseR, badge: shR }), new Node('script', { script124: script }), new Node('plate', { black: plate, plateface: pl, chrome: scr })];
+});
 export const sideBadge = s => decal((u, v) => { const p = push(side(.735 + s * lerp(.036, -.036, u), .742 + lerp(-.030, .030, v)), .0022); return [p[0], p[1], p[2] * s]; }, 8, 6, [0, 0, s]);
 
 // the hand-painted stripe carries on from the hood down the nose to the grille corners
@@ -223,12 +244,15 @@ export const towCap = () => pF([[.300, .418], [.352, .418], [.352, .448], [.300,
 
 /* ================= frames: what you see when something is open ================= */
 // a stepped rim that follows an outline inward: stages are [inset, depth below the paint]
-function rim(map, P, stages, skip = null) { const m = new Mesh(), Q = resample(P, .02), rows = stages.map(([d, o]) => inset(Q, d).map(q => { const p = map(...q), n = nor(p); return m.v(p[0] - n[0] * o, p[1] - n[1] * o, p[2] - n[2] * o, 0, 1, 0); })); for (let i = 0; i < rows.length - 1; i++) for (let j = 0; j < Q.length; j++) { const k = (j + 1) % Q.length; if (skip && skip(m.p.slice(rows[0][j] * 3, rows[0][j] * 3 + 3), i) && skip(m.p.slice(rows[0][k] * 3, rows[0][k] * 3 + 3), i)) continue; m.t(rows[i][j], rows[i][k], rows[i + 1][k]); m.t(rows[i][j], rows[i + 1][k], rows[i + 1][j]); } return weld(m, 50); }
+// soft: round the corners of the inner steps, so a sharp corner in the outline does not crumple
+function rim(map, P, stages, skip = null, step = .02, soft = 0) { const m = new Mesh(), Q = resample(P, step); let S = Q; for (let k = 0; k < soft; k++) S = S.map((p, i) => { const a = S[(i - 1 + S.length) % S.length], b = S[(i + 1) % S.length]; return [(a[0] + 2 * p[0] + b[0]) / 4, (a[1] + 2 * p[1] + b[1]) / 4]; }); const rows = stages.map(([d, o], si) => inset(si ? S : Q, d).map(q => { const p = map(...q), n = nor(p); return m.v(p[0] - n[0] * o, p[1] - n[1] * o, p[2] - n[2] * o, 0, 1, 0); })); for (let i = 0; i < rows.length - 1; i++) for (let j = 0; j < Q.length; j++) { const k = (j + 1) % Q.length; if (skip && skip(m.p.slice(rows[0][j] * 3, rows[0][j] * 3 + 3), i) && skip(m.p.slice(rows[0][k] * 3, rows[0][k] * 3 + 3), i)) continue; m.t(rows[i][j], rows[i][k], rows[i + 1][k]); m.t(rows[i][j], rows[i + 1][k], rows[i + 1][j]); } return weld(m, 50); }
 const topMap = (x, z) => top(x, z), symXZ = r => [...r, ...rev(flipZ(r)).slice(1, -1)].map(p => [p[0], p[2]]);
 const doorUV = () => toF([...doorF, ...doorB.slice(1), ...doorR.slice(1), ...rev(doorT).slice(1, -1)]);
 export const doorFrame = () => { const O = doorUV(); return rim(capF.map, O, [[-.012, .010], [.012, .026], [.014, .050], [.026, .056], [.028, .118]], p => p[1] > .822 && p[0] < .400 && p[0] > -.765); };
 export const hoodFrame = () => rim(topMap, symXZ([...X.hoodFront, ...X.hoodSide.slice(1), ...X.hoodRear.slice(1)]), [[-.014, .012], [.014, .030], [.034, .032], [.040, .050], [.090, .056], [.098, .20], [.100, .30]], (p, i) => i > 3 && p[0] < .66);
-export const deckFrame = () => { const r = [...X.deckFront, ...X.deckSide.slice(1), ...rev(X.tailamp.slice(0, K0)), ...L(back, [[.340, .795], [.20, .7945], [0, .7945]], 6)]; return rim(deckMap, [...r, ...rev(flipZ(r)).slice(1, -1)].map(deckInv), [[-.012, .012], [.016, .030], [.034, .032], [.040, .052], [.060, .056]]); };
+export const deckFrame = asLid(() => { const r = [...X.deckFront, ...X.deckSide.slice(1), ...rev(X.tailamp.slice(0, K0)), ...L(back, X.lidLow, 6)]; return rim(deckMap, [...r, ...rev(flipZ(r)).slice(1, -1)].map(deckInv), [[-.012, .012], [.016, .030], [.034, .032], [.040, .052], [.060, .056]], p => p[1] < .826 && p[0] < -1.80); });
+// what you see between the bumper and the trunk when the lid is up
+export const bootSill = () => surf((u, v) => { const z = lerp(-.47, .47, u), a = Math.abs(z), p = back(z, lerp(.796, .806, sstep(.30, .46, a))); return [p[0] + .004 + .13 * v, p[1] - .004 - .035 * v * v, z]; }, 40, 6, { dir: [0, 1, 0], thick: .003 });
 // behind and below the engine: firewall top, inner aprons and undertray, all black, so the bay is closed off like the real one
 export const bayWalls = () => { const O = symXZ([...X.hoodFront, ...X.hoodSide.slice(1), ...X.hoodRear.slice(1)]), rear = rim(topMap, O, [[.088, .056], [.092, .16], [.092, .34]], p => p[0] >= .665), tray = surf((u, v) => { const x = lerp(.62, 1.74, u), w = lerp(.50, .60, sstep(1.46, 1.60, x)); return [x, .145 + .035 * sstep(1.55, 1.74, x), lerp(-w, w, v)]; }, 24, 10, { dir: [0, 1, 0] }), wall = s => surf((u, v) => { const x = lerp(.66, 1.60, u), z = lerp(.505, .545, v); return [x, lerp(.15, .56, v), s * z]; }, 14, 6, { dir: [0, 0, -s] }); return join(rear, tray, wall(1), wall(-1)); };
 export const hoodSeal = () => { const P = inset(resample(symXZ([...X.hoodFront, ...X.hoodSide.slice(1), ...X.hoodRear.slice(1)]), .03), .036); return sweep(P.map(([x, z]) => push(top(x, z), -.030)), circ(.0065, 8), { closed: true }); };
@@ -246,4 +270,4 @@ export function doorInside() {
   return { paintin: edge, softdash: card, leather: ins, satin: [pull, lever, ring], black: [spk, ...sw], trim: dots, stitch: st, rubber: seal };
 }
 export const beltSeal = () => sweep(belt(-.768, -1.195, 24).map(p => [p[0], p[1] + .001, p[2] - .006]), rpoly([[-.005, -.006], [.0035, -.007], [.0045, .004], [-.005, .006]], .002, 3), { up: [0, 1, 0] });
-export const cornerSlot = () => ({ black: panel({ map: offm(capR.map, -.020), nor, out: inset2(toR(slotR), -.016), h: .012, edge: false }), trim: [-.010, .008].map(d => { const c = capR.inv(back(.690, .392 + d)); return bars([[c[0] - .030, c[1]], [c[0], c[1]], [c[0] + .030, c[1]]].map(q => capR.map(...q)), .003, .012, -.010); }) });
+export const cornerSlot = () => opening(X.slotUV, 3);

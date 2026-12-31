@@ -106,7 +106,7 @@ c+=texture2D(b,u).rgb*uBloom;c*=uExp*1.32;vec3 g=agx(c);float l=dot(g,vec3(.2126
     this.mixM.uniforms.t.value = this.one.texture; this.mixM.uniforms.a.value = 1 / (n + 1); const ac = r.autoClear; r.autoClear = false; this.pass(this.mixM, this.acc); r.autoClear = ac; if (n >= 3) { this.show.uniforms.t.value = this.acc.texture; this.pass(this.show, null); } return true;
   }
   // aim the shadow at what is on show: a small box gives crisp shadows on small parts
-  light(c = [0, .4, 0], half = 3.2) { const k = this.key, s = k.shadow.camera; k.target.position.set(...c); k.position.set(c[0] + 2.5, c[1] + 6.6, c[2] + 3.2); k.target.updateMatrixWorld(); if (s.right !== half) { s.left = s.bottom = -half; s.right = s.top = half; s.updateProjectionMatrix(); } k.shadow.normalBias = half > 2 ? .012 : .003; k.shadow.bias = half > 2 ? -.0004 : -.00025; this.dirty = true; }
+  light(c = [0, .4, 0], half = 3.2) { const k = this.key, s = k.shadow.camera; k.target.position.set(...c); k.position.set(c[0] + 2.5, c[1] + 6.6, c[2] + 3.2); k.target.updateMatrixWorld(); if (s.right !== half) { s.left = s.bottom = -half; s.right = s.top = half; s.updateProjectionMatrix(); } k.shadow.normalBias = half > 2 ? .028 : .004; k.shadow.bias = half > 2 ? -.0006 : -.0003; this.dirty = true; }
   /* ---- camera moves ---- */
   // how much further back the camera must sit so the car clears the panel
   get fit() { const free = this.w > 900 ? (this.w - (document.body.matches('.cine,.shut') ? 0 : 364)) / (this.h - 54) : this.w / (this.h * .5) * .60; return clamp(1.70 / free, .96, 2.8); }
