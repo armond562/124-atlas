@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { Stage, clamp } from './stage.js';
 import { loadPack } from './pack.js';
 import { Car } from './car.js';
-import { setPaint, setTrim, PAINTS, mat, ghost, G } from './materials.js';
+import { setPaint, setTrim, PAINTS, mat, ghost, G, ghostC, ghostG } from './materials.js';
 import { Sound } from './audio.js';
 import { $, h, Calls, hud, panel } from './ui.js';
 import { OF, BY, nodesOf } from './parts.js';
@@ -18,7 +18,7 @@ async function boot() {
   /* ---- highlight ---- */
   const hl = []; ctx.light = ids => { hl.splice(0).forEach(m => m.removeFromParent()); if (!ids) return; const g = ghost('hl', 0xff2a4a, 1.6, .10, 1.0); g.polygonOffset = true; g.polygonOffsetFactor = -1; g.side = 0; for (const n of ids) for (const m of car.meshes(n)) { const q = new THREE.Mesh(m.geometry, g); q.renderOrder = 9; q.userData.nomirror = true; (m.parent || car.root).add(q); hl.push(q); } ctx.wake(); };
   /* ---- look, sound ---- */
-  ctx.setLook = n => { ctx.look = n; stage.look(n); $('#look').textContent = n === 'night' ? 'Day' : 'Night'; $('meta[name=theme-color]').content = n === 'night' ? '#141316' : '#d6d2ca'; if (ctx.mode && ctx.mode.look) ctx.mode.look(n); ctx.wake(); };
+  ctx.setLook = n => { ctx.look = n; stage.look(n); stage.bench(!!(ctx.mode && ctx.mode.bench)); ghostC.value.set(n === 'night' ? 0x6fa6cc : 0x35607f); ghostG.value = n === 'night' ? .34 : 1; $('#look').textContent = n === 'night' ? 'Day' : 'Night'; $('meta[name=theme-color]').content = n === 'night' ? '#141316' : '#d6d2ca'; if (ctx.mode && ctx.mode.look) ctx.mode.look(n); ctx.wake(); };
   $('#look').onclick = () => { ctx.userLook = ctx.look === 'night' ? 'day' : 'night'; ctx.setLook(ctx.userLook); }; const sndUI = v => { $('#snd').textContent = v ? 'Sound on' : 'Sound off'; $('#snd').setAttribute('aria-pressed', v); }; let want = store.get('sound') !== '0'; sndUI(want);
   // browsers only allow sound after a touch, so it starts with the first one
   const wakeSound = async () => { for (const t of ['pointerdown', 'keydown', 'touchend']) removeEventListener(t, wakeSound, true); if (want && !snd.ctx) sndUI(await snd.enable(true)); }; for (const t of ['pointerdown', 'keydown', 'touchend']) addEventListener(t, wakeSound, true);
@@ -30,7 +30,7 @@ async function boot() {
   /* ---- modes, loaded when first opened ---- */
   const nav = $('#tabs'), cache = {}; for (const [k, t] of TABS) nav.append(h('button', { type: 'button', id: 't-' + k, onclick: () => { location.hash = k; } }, t));
   let token = 0, tuned = {}; addEventListener('resize', () => { tuned = {}; }); ctx.mark = arg => { const u = '#' + ctx.name + (arg === undefined || arg === null || arg === -1 ? '' : '/' + arg); if (location.hash !== u) history.replaceState(null, '', u); }; ctx.go = async path => { let [k, arg] = path.split('/'); if (!TABS.some(t => t[0] === k)) k = 'showroom'; if (ctx.mode && ctx.name === k && cache[k] === ctx.mode) { if (arg !== undefined && ctx.mode.show) ctx.mode.show(arg); return; } const my = ++token; for (const b of nav.children) b.setAttribute('aria-current', b.id === 't-' + k); $('#t-' + k).scrollIntoView({ block: 'nearest', inline: 'center' }); let m = cache[k]; if (!m) { try { m = cache[k] = (await import(`./modes/${k}.js`)).default(ctx); } catch (e) { console.error(e); panel(h('h2', {}, 'This chapter did not load'), h('p', {}, 'Check the connection, then pick the tab again.')); return; } } if (my !== token) return;
-    if (ctx.mode) ctx.mode.leave && ctx.mode.leave(); ctx.light(null); calls.set(null); hud(); snd.quiet(); car.explode(0); stage.free = false; stage.ctl.enabled = true; stage.ctl.minDistance = .25; stage.ctl.maxDistance = 16; ctx.mode = m; ctx.name = k; const want = m.night ? 'night' : (ctx.userLook || 'day'); if (ctx.look !== want || stage.lookName === 'out') ctx.setLook(want); stage.light(); stage.aoR = .11; stage.aoK = 1; await m.enter(); if (ctx.mode !== m) return; place(); if (arg !== undefined && m.show) m.show(arg); if (!tuned[k]) { stage.cap = m.fast ? 3.2e6 : 6.2e6; stage.q = 1; stage.resize(); stage.update(0); tuned[k] = [stage.cap, stage.tune(m.fast ? 12.5 : 18, m.fast ? .5 : .74)]; } else { stage.cap = tuned[k][0]; stage.q = stage.goal = tuned[k][1]; stage.resize(); } place(); ctx.wake(2); tip(null); };
+    if (ctx.mode) ctx.mode.leave && ctx.mode.leave(); ctx.light(null); calls.set(null); hud(); snd.quiet(); car.explode(0); stage.free = false; stage.ctl.enabled = true; stage.ctl.minDistance = .25; stage.ctl.maxDistance = 16; ctx.mode = m; ctx.name = k; const want = m.night ? 'night' : (ctx.userLook || 'day'); if (ctx.look !== want || stage.lookName === 'out') ctx.setLook(want); stage.light(...(m.box || [])); stage.aoR = m.bench ? .045 : .11; stage.aoK = 1; stage.bench(!!m.bench); await m.enter(); if (ctx.mode !== m) return; place(); if (arg !== undefined && m.show) m.show(arg); if (!tuned[k]) { stage.cap = m.fast ? 3.2e6 : 6.2e6; stage.q = 1; stage.resize(); stage.update(0); tuned[k] = [stage.cap, stage.tune(m.fast ? 12.5 : 18, m.fast ? .5 : .74)]; } else { stage.cap = tuned[k][0]; stage.q = stage.goal = tuned[k][1]; stage.resize(); } place(); ctx.wake(2); tip(null); };
   addEventListener('hashchange', () => ctx.go(location.hash.slice(1)));
   /* ---- pointer: tap to pick ---- */
   // hover: the name of whatever is under the pointer
