@@ -1,6 +1,6 @@
 # 2019 Fiat 124 Spider Abarth, taken apart
 
-An interactive 3D 124 Spider Abarth. Fold the roof by hand, pull the car into 177 parts, run the MultiAir engine and take over its valve timing, shift the six-speed, then drive it up a mountain. When you turn the sound on, you hear a real 2019 car.
+An interactive 3D 124 Spider Abarth. Fold the roof by hand, pull the car into 178 parts, run the MultiAir engine and take over its valve timing, shift the six-speed, then drive it around a test track. The engine you hear is a recording of a real 2019 car.
 
 **Live: https://armond562.github.io/124-atlas/**
 
@@ -9,7 +9,7 @@ An interactive 3D 124 Spider Abarth. Fold the roof by hand, pull the car into 17
 | Chapter | What it does |
 |---|---|
 | Showroom | The 2019 paints, the hand-painted stripe and the Veleno pack. Roof, doors, hood, trunk and lamps all work. Start it and rev it |
-| Anatomy | 177 parts, each with a note. Exploded view, x-ray, or one part alone |
+| Anatomy | 178 parts, each with a note. Exploded view, x-ray, or one part alone |
 | Engine | The 1.4 MultiAir Turbo running, with 16 lessons from four strokes to Sport mode |
 | MultiAir | One cylinder up close. Drag the solenoid's opening and closing and see what the intake valves do |
 | Gearbox | A see-through six-speed with a working gate, clutch, synchronizers and limited-slip axle. Eight lessons |
@@ -17,8 +17,8 @@ An interactive 3D 124 Spider Abarth. Fold the roof by hand, pull the car into 17
 | Chassis | Move the wheels and every link follows. Lean and toe curves, and brake heat over repeated stops |
 | Soft top | The guide's own steps for lowering and raising the roof, with the folding mechanism exposed |
 | Wind | Smoke lines and surface pressure, roof up or down |
-| Launch | A quarter mile. It shifts, or you do. There is an M3 in the other lane if you want one |
-| Drive | A mile and a half of mountain road at noon, golden hour or night, from outside or from the driver's seat with working gauges. Keyboard, touch or gamepad, or just ride along |
+| Launch | A quarter mile. It shifts, or you do. |
+| Drive | A clean, open circuit by day, at golden hour or at night, from outside or from the driver's seat with working gauges. Keyboard, touch or gamepad, or just ride along |
 | Manual | The 2019 user's guide made useful: warning lights, what service is due, every fuse, fluids, jump-starting, a flat tire, bulbs |
 
 ## Running it
@@ -43,7 +43,7 @@ The engine is not synthesized. It is cut from a recording of a **2019 Abarth 124
 
 > "2019 NEW Fiat 124 Spider Abarth Facelift - New Record on Monza Exhaust" by [Supercars67](https://www.youtube.com/watch?v=a0vXoNOtP5s), licensed [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Abarth_124_Spider_(Record_Monza_exhaust,_Abarth_option)_-_engine_and_exhaust_sound_(YouTube_a0vXoNOtP5s).opus).
 
-Changes made: mixed to mono, trimmed to the useful stretches, evened out in loudness and tone between takes, and split into about 3,000 single firings, each tagged with its engine speed (800 to 6,900 rpm). Every time the engine on screen fires, the site plays the recorded firing closest to that speed (`js/worklet.js`).
+Changes made: mixed to mono, trimmed to the useful stretches, evened out in loudness and tone between takes, and split into about 3,000 single firings, each tagged with its engine speed (800 to 6,150 rpm). Every time the engine on screen fires, the site plays the recorded firing closest to that speed (`js/worklet.js`).
 
 Limits worth knowing: between 1,000 and 3,000 rpm there is less source material, so a long steady cruise there repeats more. The sound inside the cabin and the "Record Monza off" setting are filters on the same recording. Tire and wind noise are synthesized.
 
@@ -77,8 +77,6 @@ The 0.35 drag coefficient comes from third-party sites, not from Fiat. The wind 
 - [MultiAir](https://en.wikipedia.org/wiki/MultiAir) on Wikipedia, for Fiat's description of the valve modes
 
 ## Credits
-
-Inspired by [M3 Competition xDrive, taken apart](https://poneill1989.github.io/m3-atlas/). The code, model and text here were written from scratch.
 
 [three.js](https://threejs.org) (MIT) and the [Archivo](https://github.com/Omnibus-Type/Archivo) typeface (OFL) are included with their licenses. [Delaunator](https://github.com/mapbox/delaunator) (ISC) is used when baking the model.
 

@@ -13,7 +13,7 @@ let wa; reg('wa', [[2, .004], [1.15, .006], [0, .003], [-.8, .005], [-1.5, .006]
 export const arch = (x, y, s) => { const dx = x - (s > 0 ? CAR.xf : CAR.xr), dy = y - CAR.r; return Math.hypot(dx * .93, dy) - .352; };
 function W(x, y) {
   const t = (y - ym(x)) / .125; let w = w0(x) - wb(x) * (Math.sqrt(1 + t * t) - 1) - wa(x) * t;
-  const s = x > 0 ? 1 : -1, d = arch(x, y, s), g = Math.exp(-(d > 0 ? d * d / .0110 : d * d / .02)) * sstep(.10, .24, y);
+  const s = x > 0 ? 1 : -1, d = arch(x, y, s), g = Math.exp(-(d > 0 ? d * d / .0110 : d * d / .02)) * sstep(.15, .37, y);
   w += g * (s > 0 ? .038 : .030);                                            // wheel-arch lips
   const mid = sstep(.92, .70, x) * sstep(-.86, -.66, x);
   w += mid * .020 * sstep(.315, .20, y);                                      // sill kicks out under the door
@@ -35,7 +35,7 @@ function H(x, z) {
 let n0; reg('n0', [[.05, 1.93], [.16, 1.972], [.22, 1.986], [.33, 2.006], [.433, 2.016], [.52, 2.012], [.60, 1.992], [.70, 1.955], [.85, 1.88]]);
 const N = (y, z) => n0(y) - K.nz * z * z - K.nq * z * z * z * z;
 let r0; reg('r0', [[.05, 1.90], [.15, 1.938], [.22, 1.965], [.30, 1.996], [.38, 2.021], [.46, 2.034], [.55, 2.030], [.63, 2.008], [.70, 1.974], [.76, 1.944], [.82, 1.930], [.88, 1.936], [.95, 1.946], [1.05, 1.95]]);
-const R = (y, z) => r0(y) - K.rz * z * z - K.rq * z * z * z * z - .044 * sstep(.595, .675, y) * sstep(.42, .29, z) * sstep(.84, .79, y);
+const R = (y, z) => r0(y) - K.rz * z * z - K.rq * z * z * z * z - .010 * sstep(.424, .400, y) * sstep(.71, .60, z) - .044 * sstep(.595, .675, y) * sstep(.42, .29, z) * sstep(.84, .79, y);
 export const K = { sw: .45, nz: .53, nq: .10, rz: .30, rq: .05, kef: .085, ker: .125, ktd: .080, ktf: .125, ktr: .125 };
 export function build() { h0 = sp(TAB.h0); w0 = sp(TAB.w0); ym = sp(TAB.ym); wb = sp(TAB.wb); wa = sp(TAB.wa); crest = sp(TAB.crest); crestZ = sp(TAB.crestZ); crown = sp(TAB.crown); n0 = sp(TAB.n0); r0 = sp(TAB.r0); }
 export function F(x, y, z) {

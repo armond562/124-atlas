@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>2019 124 Spider Abarth, taken apart</title>
-<meta name="description" content="An interactive 3D 2019 Fiat 124 Spider Abarth. Fold the roof, take it apart, run the MultiAir engine, shift the gearbox and drive a mountain road.">
+<meta name="description" content="An interactive 3D 2019 Fiat 124 Spider Abarth. Fold the roof, take it apart, run the MultiAir engine, shift the gearbox and drive it around a test track.">
 <meta name="theme-color" content="#d6d2ca">
 <meta property="og:title" content="124 Spider Abarth, taken apart">
-<meta property="og:description" content="A 2019 Abarth in 177 parts: a running MultiAir engine with its real recorded sound, a working six-speed and a mountain road.">
+<meta property="og:description" content="A 2019 Abarth in 178 parts: a running MultiAir engine with its real recorded sound, a working six-speed and a test track.">
 <meta property="og:image" content="https://armond562.github.io/124-atlas/og.jpg">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
@@ -27,10 +27,13 @@
 <div id="hud"></div>
 <header>
   <h1>124 Spider <b>Abarth</b> <small>2019</small></h1>
-  <div class="tools"><button id="look" type="button">Night</button><button id="snd" type="button" aria-pressed="false">Sound off</button><button id="cine" type="button" aria-pressed="false">Hide text</button></div>
+  <div class="tools"><button id="look" type="button">Night</button><button id="snd" type="button" aria-pressed="true">Sound on</button><button id="seek" type="button">Search</button><button id="cine" type="button" aria-pressed="false">Hide text</button><button id="pic" type="button">Save picture</button></div>
 </header>
 <main id="page" tabindex="-1"><button id="fold" type="button" aria-label="Show or hide the panel" aria-expanded="true"><i></i></button><div id="panel"></div></main>
 <nav id="tabs" aria-label="Chapters"></nav>
+<div id="tip"></div>
+<div id="toast" role="status"></div>
+<div id="find" role="dialog" aria-label="Search"><div><input type="search" placeholder="Search parts, lessons, fuses, fluids" aria-label="Search" autocomplete="off" spellcheck="false"><ul role="listbox"></ul></div></div>
 <div id="load"><p><b>124</b><span id="loadmsg">Fetching the car</span></p><i id="loadbar"></i></div>
 <noscript>This page needs JavaScript and WebGL 2.</noscript>
 <script type="module" src="js/main.js" onerror="document.getElementById('loadmsg').textContent='Part of the page did not download. Reload to try again.'"></script>
