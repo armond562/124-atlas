@@ -4,7 +4,7 @@ import * as K from './chassis.mjs';
 import * as C from './cabin.mjs';
 import * as M from './engine.mjs';
 import * as T from './gearbox.mjs';
-import { bakeAO, skyline } from './ao.mjs';
+import { bakeAO } from './ao.mjs';
 const both = list => list.flatMap(n => [n, n.twin(n.name + '_L')]);
 const t0 = Date.now(), root = new Node('car');
 const N = (n, m, o) => new Node(n, m, o);
@@ -21,7 +21,5 @@ root.add(M.engine(), M.bay(), T.clutch(), T.gearbox(), T.finaldrive(), T.exhaust
 // numbers the site needs to animate what was modelled here
 root.data = { E: M.E, HD: M.HD, CAM: M.CAM, TB: M.TB, TU: M.TU, GB: T.GB, STN: T.STN, P: K.P, TOP: C.TOP };
 const shell = new Set(ext.flat(9).map(n => n.name)), cabin = /^(seat|dash|cluster|screen|steerTilt|console|shifter|handbrake|pedal|deadpedal|doorcard|doorframe|bayframe|bootframe|slot|trim|windstop|visors|topwell|wellRim|floor|sillbox|corner|liner|boot|radiator|intercooler|beams|inner|fueltank|muffler|tips|softtop|topstow|link)/;
-const outer = n => !/^(antenna|mirror|link|bow|topliner|topstow|engine|filter)/.test(n);
-root.data.sky = { up: skyline(root, { keep: outer }), down: skyline(root, { keep: n => outer(n) && !/^(topskin|topglass)$/.test(n) }) }; console.log('frontal area', root.data.sky.up.area, root.data.sky.down.area);
 if (!process.env.FAST) root.data.contact = bakeAO(root, { isShell: t => shell.has(t) || cabin.test(t), occlude: t => !/^(softtop|topstow|link|antenna|diffuser|tips|muffler|hangers|plate|badge)/.test(t) });
 write(root, new URL('../assets/car.bin.gz', import.meta.url).pathname); console.log('baked in', Date.now() - t0, 'ms');

@@ -19,11 +19,3 @@ export function bakeAO(root, { isShell, occlude }) {
   // ground
   const W = 200, H = 116, box = [-2.6, -1.5, 5.2, 3.0], D = dirs(72), out = Buffer.alloc(W * H); for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const x = box[0] + (i + .5) / W * box[2], z = box[1] + (j + .5) / H * box[3]; let o = 0; for (const d of D) { const t = occ.hit(x, .0005, z, d[0], d[2], d[1], 1.1); if (t < 1.1) o += Math.pow(1 - t / 1.1, .55); } out[j * W + i] = Math.round(255 * Math.max(0, 1 - o / D.length * 1.12)); } return { w: W, h: H, box, px: out.toString('base64') };
 }
-
-// skyline of the car for the wind chapter: height above ground on an (x, z) grid and half-width on an (x, y) grid
-export function skyline(root, { keep }) {
-  const list = []; const walk = (n, M) => { const L = M.clone().multiply(new THREE.Matrix4().compose(new THREE.Vector3(...n.at), new THREE.Quaternion().setFromEuler(new THREE.Euler(...n.rot)), new THREE.Vector3(1, 1, n.mirror ? -1 : 1))), s = n.of || n; if (keep(n.name)) for (const [, m] of s.meshes) list.push([m, L]); for (const c of s.kids) walk(c, L); }; walk(root, new THREE.Matrix4());
-  let c = 0; for (const [m] of list) c += m.i.length; const T = new Float32Array(c * 3), v = new THREE.Vector3(); let o = 0; for (const [m, M] of list) for (const q of m.i) { v.set(m.p[q * 3], m.p[q * 3 + 1], m.p[q * 3 + 2]).applyMatrix4(M); T[o++] = v.x; T[o++] = v.y; T[o++] = v.z; }
-  const b = new BVH(T), X = 93, Z = 16, Y = 12, h = Buffer.alloc(X * Z), w = Buffer.alloc(X * Y), e = 1e-4; for (let i = 0; i < X; i++) { const x = -2.3 + i * .05 + e; for (let j = 0; j < Z; j++) { const t = b.hit(x, 2, j * .06 + e, 1e-7, -1, 1e-7, 1.95); h[i * Z + j] = t < 1.95 ? Math.round((2 - t) / .006) : 0; } for (let j = 0; j < Y; j++) { const t = b.hit(x, .15 + j * .1, 1.5, 1e-7, 1e-7, -1, 1.5); w[i * Y + j] = t < 1.5 ? Math.round((1.5 - t) / .006) : 0; } }
-  let A = 0; for (let j = 0; j < 120; j++) for (let i = 0; i < 90; i++) { const y = .1 + (j + .5) * .01, z = (i + .5) * .01; if (b.hit(3, y, z, -1, 1e-7, 1e-7, 6) < 6) A += 2e-4; } return { h: h.toString('base64'), w: w.toString('base64'), area: +A.toFixed(3) };
-}

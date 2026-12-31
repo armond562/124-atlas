@@ -50,7 +50,7 @@ async function boot() {
   /* ---- frame loop: sleeps when nothing moves, drops resolution before it drops frames ---- */
   let last = performance.now(), acc = 0, n = 0, slow = 0, quick = 0; window.READY = false;
   const frame = t => {
-    requestAnimationFrame(frame); const raw = (t - last) / 1000; last = t; if (document.hidden) return; const dt = Math.min(.08, Math.max(.001, raw)); G.uTime.value += dt; const m = ctx.mode, moved = car.update(dt) || (m && m.live && m.live()); if (moved) stage.dirty = true; if (moved || stage.fly) ctx.wake(.35); if (m && m.tick) m.tick(dt); ctx.awake -= dt;
+    requestAnimationFrame(frame); const raw = (t - last) / 1000; last = t; if (document.hidden) return; const dt = Math.min(.08, Math.max(.001, raw)); G.uTime.value += dt; const m = ctx.mode, own = car.update(dt), lv = m && m.live && m.live(), moved = own || lv; if (own || lv && !m.calm) stage.dirty = true; if (moved || stage.fly) ctx.wake(.35); if (m && m.tick) m.tick(dt); ctx.awake -= dt;
     // the controls glide after you let go, so the camera itself says whether anything is moving
     stage.update(dt); if (stage.moved()) ctx.awake = Math.max(ctx.awake, .12);
     if (ctx.awake <= 0) { n = acc = 0; stage.refine(); return; }

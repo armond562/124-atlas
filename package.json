@@ -6,6 +6,7 @@
   "scripts": {
     "serve": "python3 -m http.server 4124",
     "bake": "node model/bake.mjs",
+    "wind": "node model/wind.mjs up 0 & node model/wind.mjs down 0 & node model/wind.mjs up 12 & node model/wind.mjs down 12 & wait; node model/wind.mjs pack",
     "test": "node --test test/atlas.test.js"
   },
   "devDependencies": { "delaunator": "5.1.0", "three": "0.188.0" }
