@@ -22,7 +22,7 @@ export default ctx => {
       const mm = h('span', {}, '0'); rows.mph = mm; rows.g = h('div', { class: 'gr' }, '1'); rows.rev = h('i'); rows.rt = h('span', {}, '850 rpm'); hud(h('div', { class: 'dash' }, h('div', { class: 'mph' }, mm, h('small', {}, 'mph')), rows.g, h('div', { class: 'rev' }, rows.rev, rows.rt))); addEventListener('keydown', key); rst();
     },
     leave() { removeEventListener('keydown', key); stage.scene.remove(sky.g, w, bl); stage.scene.fog = null; stage.free = false; car.root.position.set(0, 0, 0); car.root.rotation.set(0, 0, 0); car.wheels(0); car.chassis({ FR: 0, FL: 0, RR: 0, RL: 0 }, 0); car.lamps(1); state = 'ready'; run = null; stage.key.position.set(2.5, 7, 3.2); stage.key.target.position.set(0, 0, 0); stage.key.target.updateMatrixWorld(); },
-    live: () => state !== 'ready' && state !== 'done',
+    fast: true, live: () => state !== 'ready' && state !== 'done',
     tick(dt) {
       if (state === 'count') { cnt += dt; lights.forEach(l => l.material.emissiveIntensity = cnt > .5 + l.userData.i * .5 ? 6 : .05); snd.set({ rpm: Math.min(4200, 805 + cnt * 2600), load: .35, on: 1, valve: ctx.monza ? 1 : .42, cabin: cam === 1 ? (car.v.roof > .5 ? .22 : .8) : 0 }); car.gauges(Math.min(4200, 805 + cnt * 2600), 0); if (cnt > 2.0) { state = 'run'; last = run ? run.log : last; run = new Run({ auto, open: car.v.roof }); go.disabled = false; go.textContent = auto ? 'Running' : 'Shift up'; } }
       if (state === 'run') { let n = Math.max(1, Math.ceil(dt / .004)); const g0 = run.gear; for (let i = 0; i < n && !run.done; i++) run.step(dt / n); if (run.gear !== g0) ctx.wake();
